@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QML Assignment 1 — All Problems</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{ --bg:#fafaf7; --fg:#1f2328; --muted:#57606a; --accent:#5b3fbf; --accent2:#0e7c66;
+  --card:#fff; --border:#e1e4e8; --code-bg:#f3f1ec; --tbl-head:#efeae0;
+  --intuit:#fff5d6; --intuit-br:#e0c060;
+  --example:#eafbf2; --example-br:#3eb37c;
+  --warn:#ffe1e1; --warn-br:#d97a7a;
+  --analogy:#e2efff; --analogy-br:#5a96d0;
+  --recap:#f1ecff; --recap-br:#9e7ad6;}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15171a; --fg:#e6e8eb; --muted:#9aa3ad; --accent:#b39bff; --accent2:#5fd3b1;
+         --card:#1d2024; --border:#2b2f36; --code-bg:#22262c; --tbl-head:#22262c;
+         --intuit:#3a3220; --intuit-br:#a18638;
+         --example:#1d2e26; --example-br:#3eb37c;
+         --warn:#3a2424; --warn-br:#c46a6a;
+         --analogy:#1f2e3f; --analogy-br:#4a86c4;
+         --recap:#27213a; --recap-br:#9b80d0;}}
+html,body{ background:var(--bg); color:var(--fg);}
+body{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height:1.7; max-width:980px; margin:0 auto; padding: 2.5rem 1.5rem 4rem;}
+h1{ font-size:2.2rem; border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin-top:0;}
+h2{ font-size:1.55rem; margin-top:2.6rem; color:var(--accent); border-bottom:1px solid var(--border); padding-bottom:.3rem;}
+h3{ font-size:1.2rem; margin-top:1.6rem; color:var(--accent2);}
+h4{ font-size:1.05rem; margin-top:1.2rem;}
+code{ background:var(--code-bg); padding:.1em .35em; border-radius:4px; font-family: ui-monospace, Menlo, monospace; font-size:.92em;}
+pre{ background:var(--code-bg); padding:1rem; border-radius:8px; overflow:auto; border:1px solid var(--border); font-family: ui-monospace, Menlo, monospace; line-height:1.45;}
+table{ border-collapse:collapse; width:100%; margin:1rem 0; background:var(--card); border:1px solid var(--border); border-radius:8px; overflow:hidden;}
+th,td{ padding:.55rem .8rem; border-bottom:1px solid var(--border); text-align:left; vertical-align:top;}
+th{ background:var(--tbl-head);}
+tr:last-child td{ border-bottom:none;}
+.box{ border-left:6px solid; border-radius:8px; padding:.9rem 1.1rem; margin:1rem 0;}
+.box .ttl{ display:block; font-weight:700; font-size:.82rem; letter-spacing:.06em; text-transform:uppercase; margin-bottom:.3rem;}
+.intuit{ background:var(--intuit); border-color:var(--intuit-br);}
+.example{ background:var(--example); border-color:var(--example-br);}
+.warn{ background:var(--warn); border-color:var(--warn-br);}
+.analogy{ background:var(--analogy); border-color:var(--analogy-br);}
+.recap{ background:var(--recap); border-color:var(--recap-br);}
+hr{ border:none; border-top:1px solid var(--border); margin:2.5rem 0;}
+.bar{ background:var(--accent); height:14px; border-radius:3px; display:inline-block; vertical-align:middle;}
+.bar2{ background:var(--accent2);}
+.histo{ display:flex; align-items:center; gap:1rem; margin:.4rem 0;}
+.histo .lbl{ width:3.5rem; font-family:monospace;}
+.histo .val{ width:3.5rem; text-align:right; font-family:monospace; color:var(--muted);}
+.col2{ display:grid; grid-template-columns:1fr 1fr; gap:1rem;}
+@media (max-width:680px){ .col2{ grid-template-columns:1fr;}}
+.col2 > div{ background:var(--card); border:1px solid var(--border); border-radius:8px; padding:1rem;}
+.col2 h3{ margin-top:0;}
+.toc{ background:var(--card); border:1px solid var(--border); border-radius:8px; padding:1rem 1.2rem;}
+.toc ol{ margin:0; padding-left:1.3rem;}
+.toc li{ margin:.2rem 0;}
+.q{ background:var(--card); border:1px solid var(--border); border-radius:8px; padding:1rem 1.2rem; margin:1rem 0;}
+.q .ttl{ display:block; font-weight:700; font-size:.82rem; letter-spacing:.06em; text-transform:uppercase; margin-bottom:.3rem; color:var(--muted);}
+.note{ color:var(--muted); font-size:.95rem;}
+</style>
+</head>
+<body>
+
+<h1>Quantum Machine Learning — Assignment 1 (all problems)</h1>
+<p class="note">BITS Pilani · AIMLZG545 · Worked solutions to Problems 1–4 (Part A) plus pointer to the Part B literature survey.</p>
+
+<div class="toc">
+  <b>Contents</b>
+  <ol>
+    <li><a href="#p1">Problem 1 — Controlled Probability Design (2 marks)</a></li>
+    <li><a href="#p2">Problem 2 — Phase vs Measurement (1.5 marks)</a></li>
+    <li><a href="#p3">Problem 3 — Entanglement Analysis (1.5 marks)</a></li>
+    <li><a href="#p4">Problem 4 — Reverse Engineering (2 marks)</a></li>
+    <li><a href="#pb">Part B — Literature Survey (3 marks)</a></li>
+    <li><a href="#recap">Master Recap Table</a></li>
+  </ol>
+</div>
+
+<!-- ================================ PROBLEM 1 ================================ -->
+<h2 id="p1">Problem 1 — Controlled Probability Design</h2>
+
+<div class="q"><span class="ttl">Problem statement</span>
+Design a single-qubit circuit such that $P(0)\approx 0.75$ and $P(1)\approx 0.25$.
+Initial state $\lvert 0\rangle$; allowed gates: $H,\ X,\ R_y,\ R_z$.</div>
+
+<h3>Step 0 — Pick the right gate</h3>
+
+<table>
+<tr><th>Gate</th><th>Effect on $\lvert 0\rangle$</th><th>$(P(0), P(1))$</th><th>Useful?</th></tr>
+<tr><td>$X$</td><td>$\lvert 1\rangle$</td><td>$(0, 1)$</td><td>No</td></tr>
+<tr><td>$H$</td><td>$\lvert +\rangle$</td><td>$(0.5, 0.5)$</td><td>No</td></tr>
+<tr><td>$R_z(\theta)$</td><td>$e^{-i\theta/2}\lvert 0\rangle$</td><td>$(1, 0)$</td><td>No — only changes phase</td></tr>
+<tr><td>$R_y(\theta)$</td><td>$\cos\tfrac{\theta}{2}\lvert 0\rangle + \sin\tfrac{\theta}{2}\lvert 1\rangle$</td><td>$(\cos^2\tfrac{\theta}{2}, \sin^2\tfrac{\theta}{2})$</td><td><b>Yes</b></td></tr>
+</table>
+
+<h3>(a) Rotation angle</h3>
+
+<p>From $P(0)=\cos^2(\theta/2)=3/4$:</p>
+$$\cos(\theta/2)=\tfrac{\sqrt 3}{2}\ \Rightarrow\ \tfrac{\theta}{2}=\tfrac{\pi}{6}\ \Rightarrow\ \boxed{\theta=\tfrac{\pi}{3}=60^\circ}.$$
+
+<p>Check: $\sin^2(\pi/6)=(1/2)^2=1/4=0.25$. ✓</p>
+
+<div class="box example"><span class="ttl">Resulting state</span>
+$\lvert\psi\rangle = R_y(\pi/3)\lvert 0\rangle = \tfrac{\sqrt 3}{2}\lvert 0\rangle + \tfrac{1}{2}\lvert 1\rangle$. Normalisation: $3/4+1/4=1$. ✓</div>
+
+<h3>(b) Circuit</h3>
+
+<pre>
+       ┌─────────────┐  ┌───┐
+|0⟩ ───┤  Ry(π/3)    ├──┤ M ├═══ classical bit
+       └─────────────┘  └───┘
+</pre>
+
+<pre><code>from qiskit import QuantumCircuit
+import numpy as np
+qc = QuantumCircuit(1, 1)
+qc.ry(np.pi/3, 0)
+qc.measure(0, 0)</code></pre>
+
+<h3>(c) Measurement results</h3>
+
+<div class="histo"><div class="lbl">|0⟩</div><div class="bar" style="width:75%"></div><div class="val">0.750</div></div>
+<div class="histo"><div class="lbl">|1⟩</div><div class="bar bar2" style="width:25%"></div><div class="val">0.250</div></div>
+
+<p>For 1000 shots: ~750 zeros, ~250 ones (shot noise will give a few percent variation).</p>
+
+<h3>(d) Why it works</h3>
+
+<ol>
+  <li>$R_y(\theta)$ rotates the Bloch vector by $\theta$ around the Y-axis, from the north pole ($\lvert 0\rangle$) toward the south pole ($\lvert 1\rangle$).</li>
+  <li>At $\theta=\pi/3$ you're only one-third of the way down (full trip is $\pi$), so the vector is still well above the equator → 0 is more likely than 1.</li>
+  <li>Born rule squares the amplitudes: $P(0)=\cos^2(\pi/6)=3/4$, $P(1)=\sin^2(\pi/6)=1/4$.</li>
+</ol>
+
+<div class="box intuit"><span class="ttl">General trick</span>
+For any target $P(0)=p$: $\theta = 2\arccos(\sqrt p)$.</div>
+
+<hr>
+
+<!-- ================================ PROBLEM 2 ================================ -->
+<h2 id="p2">Problem 2 — Phase vs Measurement</h2>
+
+<div class="q"><span class="ttl">Problem statement</span>
+Design two circuits whose final states differ <i>only by phase</i> but whose measurement probabilities are identical.</div>
+
+<p>Use the textbook pair $\lvert +\rangle$ and $\lvert -\rangle$, differing by a relative phase of $\pi$ on the $\lvert 1\rangle$ component.</p>
+
+<h3>(a) The two circuits</h3>
+
+<div class="col2">
+<div>
+<h3>Circuit A — prepares $\lvert +\rangle$</h3>
+<pre>
+       ┌───┐  ┌───┐
+|0⟩ ───┤ H ├──┤ M ├═══
+       └───┘  └───┘
+</pre>
+$H\lvert 0\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle+\lvert 1\rangle) = \lvert +\rangle$.
+</div>
+<div>
+<h3>Circuit B — prepares $\lvert -\rangle$</h3>
+<pre>
+       ┌───┐  ┌───┐  ┌───┐
+|0⟩ ───┤ H ├──┤ Z ├──┤ M ├═══
+       └───┘  └───┘  └───┘
+</pre>
+$Z\lvert +\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle-\lvert 1\rangle) = \lvert -\rangle$.
+</div>
+</div>
+
+<h3>(b) Output distributions</h3>
+
+<table>
+<tr><th>State</th><th>$P(0)$</th><th>$P(1)$</th></tr>
+<tr><td>$\lvert +\rangle$</td><td>$\lvert 1/\sqrt 2\rvert^2 = 0.5$</td><td>$\lvert 1/\sqrt 2\rvert^2 = 0.5$</td></tr>
+<tr><td>$\lvert -\rangle$</td><td>$\lvert 1/\sqrt 2\rvert^2 = 0.5$</td><td>$\lvert -1/\sqrt 2\rvert^2 = 0.5$</td></tr>
+</table>
+
+<p>Identical 50/50 — the minus sign is destroyed by the square.</p>
+
+<h3>(c) Are the states physically identical? <span style="color:var(--accent2)">No.</span></h3>
+
+<p>They are <b>orthogonal</b>:</p>
+$$\langle +\lvert -\rangle = \tfrac{1}{2}(1\cdot 1 + 1\cdot(-1)) = 0.$$
+<p>Maximally distinguishable in principle. The difference is a <b>relative</b> phase (not a global phase — global phases are physically invisible, relative ones are real). Proof of distinguishability — switch to the X-basis (apply $H$ before measuring):</p>
+<table>
+<tr><th>Circuit</th><th>State</th><th>After $H$</th><th>Measurement</th></tr>
+<tr><td>A</td><td>$\lvert +\rangle$</td><td>$\lvert 0\rangle$</td><td>always 0</td></tr>
+<tr><td>B</td><td>$\lvert -\rangle$</td><td>$\lvert 1\rangle$</td><td>always 1</td></tr>
+</table>
+
+<h3>(d) Why Z-basis measurement fails</h3>
+
+<ol>
+  <li><b>Algebraic.</b> Born rule $P(i)=\lvert\alpha_i\rvert^2$ depends only on magnitude; the sign vanishes when squared.</li>
+  <li><b>Geometric.</b> On the Bloch sphere, $\lvert +\rangle$ and $\lvert -\rangle$ sit on opposite ends of the equator. The Z-axis projection can't see east-vs-west — only north-vs-south.</li>
+  <li><b>Conceptual.</b> A measurement is the state <i>plus</i> a basis. Phase information lives in relative amplitude orientation; Z-basis only sees magnitudes. Choose the right basis (X-basis here) and the phase becomes a definite measurement outcome.</li>
+</ol>
+
+<hr>
+
+<!-- ================================ PROBLEM 3 ================================ -->
+<h2 id="p3">Problem 3 — Entanglement Analysis</h2>
+
+<div class="q"><span class="ttl">Problem statement</span>
+Circuit 1: $H$ on q0 followed by CNOT. Circuit 2: $H$ on q0 only. Both start from $\lvert 00\rangle$.</div>
+
+<h3>(a) Implementation</h3>
+
+<div class="col2">
+<div>
+<h3>Circuit 1 — H + CNOT</h3>
+<pre>
+q0: |0⟩ ──[ H ]──■──[ M ]
+                │
+q1: |0⟩ ────────⊕──[ M ]
+</pre>
+<pre><code>qc1 = QuantumCircuit(2, 2)
+qc1.h(0); qc1.cx(0, 1)
+qc1.measure([0,1], [0,1])</code></pre>
+</div>
+<div>
+<h3>Circuit 2 — H only</h3>
+<pre>
+q0: |0⟩ ──[ H ]──[ M ]
+
+q1: |0⟩ ─────────[ M ]
+</pre>
+<pre><code>qc2 = QuantumCircuit(2, 2)
+qc2.h(0)
+qc2.measure([0,1], [0,1])</code></pre>
+</div>
+</div>
+
+<h3>State evolution</h3>
+
+<table>
+<tr><th>Step</th><th>Circuit 1</th><th>Circuit 2</th></tr>
+<tr><td>Start</td><td>$\lvert 00\rangle$</td><td>$\lvert 00\rangle$</td></tr>
+<tr><td>After $H\otimes I$</td><td>$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 10\rangle)$</td><td>$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 10\rangle) = \lvert +\rangle\otimes\lvert 0\rangle$</td></tr>
+<tr><td>After CNOT</td><td>$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 11\rangle) = \lvert\Phi^+\rangle$</td><td>—</td></tr>
+</table>
+
+<h3>(b) Compare outputs</h3>
+
+<table>
+<tr><th>Outcome</th><th>Circuit 1 $P$</th><th>Circuit 2 $P$</th></tr>
+<tr><td>$\lvert 00\rangle$</td><td>0.5</td><td>0.5</td></tr>
+<tr><td>$\lvert 01\rangle$</td><td>0</td><td>0</td></tr>
+<tr><td>$\lvert 10\rangle$</td><td>0</td><td>0.5</td></tr>
+<tr><td>$\lvert 11\rangle$</td><td>0.5</td><td>0</td></tr>
+</table>
+
+<p>Circuit 1 outcomes are 00 or 11 — qubits always agree. Circuit 2 outcomes are 00 or 10 — qubit 2 always 0.</p>
+
+<h3>(c) Which is entangled? <span style="color:var(--accent2)">Circuit 1.</span></h3>
+
+<p>Separability test on amplitudes $(\alpha_{00},\alpha_{01},\alpha_{10},\alpha_{11})$:</p>
+
+<table>
+<tr><th>Circuit</th><th>Amplitudes</th><th>$\alpha_{00}\alpha_{11}$</th><th>$\alpha_{01}\alpha_{10}$</th><th>Verdict</th></tr>
+<tr><td>1</td><td>$(\tfrac{1}{\sqrt 2}, 0, 0, \tfrac{1}{\sqrt 2})$</td><td>$1/2$</td><td>$0$</td><td><b>Entangled</b></td></tr>
+<tr><td>2</td><td>$(\tfrac{1}{\sqrt 2}, 0, \tfrac{1}{\sqrt 2}, 0)$</td><td>$0$</td><td>$0$</td><td>Separable: $\lvert +\rangle\otimes\lvert 0\rangle$</td></tr>
+</table>
+
+<h3>(d) Role of CNOT</h3>
+
+<p>CNOT couples the two qubits inside the superposition. After H:</p>
+$$\tfrac{1}{\sqrt 2}\lvert 00\rangle + \tfrac{1}{\sqrt 2}\lvert 10\rangle.$$
+<p>CNOT acts term-by-term:</p>
+<ul>
+  <li>$\lvert 00\rangle$: control = 0 → leave target alone → $\lvert 00\rangle$.</li>
+  <li>$\lvert 10\rangle$: control = 1 → flip target → $\lvert 11\rangle$.</li>
+</ul>
+<p>Result: $\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 11\rangle)$. Qubit 2's value is now <b>locked to</b> qubit 1's value in every branch — that is the correlation.</p>
+
+<div class="box warn"><span class="ttl">Key rule</span>
+Single-qubit gates can <b>never</b> create entanglement. You need a two-qubit gate like CNOT to couple the qubits.</div>
+
+<hr>
+
+<!-- ================================ PROBLEM 4 ================================ -->
+<h2 id="p4">Problem 4 — Reverse Engineering</h2>
+
+<div class="q"><span class="ttl">Problem statement</span>
+Design a circuit giving $P(00)\approx 0.5$, $P(11)\approx 0.5$ (and $P(01)=P(10)=0$).</div>
+
+<h3>Step 0 — Identify the target state</h3>
+
+<p>Only $\lvert 00\rangle$ and $\lvert 11\rangle$ with equal probability $\Rightarrow$ Bell state:</p>
+$$\lvert\Phi^+\rangle = \tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 11\rangle).$$
+
+<p>This is maximally entangled — no product state can have non-zero $\alpha_{00}, \alpha_{11}$ while having zero $\alpha_{01}, \alpha_{10}$.</p>
+
+<h3>(a) and (b) — Circuit</h3>
+
+<pre>
+q0: |0⟩ ──[ H ]──■──[ M ]
+                │
+q1: |0⟩ ────────⊕──[ M ]
+</pre>
+
+<pre><code>from qiskit import QuantumCircuit, transpile
+from qiskit_aer import AerSimulator
+qc = QuantumCircuit(2, 2)
+qc.h(0)
+qc.cx(0, 1)
+qc.measure([0,1], [0,1])
+sim = AerSimulator()
+counts = sim.run(transpile(qc, sim), shots=1000).result().get_counts()
+print(counts)   # ≈ {'00': 500, '11': 500}</code></pre>
+
+<h3>State evolution</h3>
+
+<table>
+<tr><th>Step</th><th>State</th><th>Comment</th></tr>
+<tr><td>Start</td><td>$\lvert 00\rangle$</td><td>both qubits in $\lvert 0\rangle$</td></tr>
+<tr><td>After $H\otimes I$</td><td>$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 10\rangle)$</td><td>separable</td></tr>
+<tr><td>After CNOT</td><td>$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 11\rangle)$</td><td>Bell state, entangled</td></tr>
+</table>
+
+<h3>(c) Verification</h3>
+
+<table>
+<tr><th>Outcome</th><th>Theoretical $P$</th><th>Counts (1000 shots)</th></tr>
+<tr><td>$\lvert 00\rangle$</td><td>0.5</td><td>~500</td></tr>
+<tr><td>$\lvert 01\rangle$</td><td>0</td><td>0</td></tr>
+<tr><td>$\lvert 10\rangle$</td><td>0</td><td>0</td></tr>
+<tr><td>$\lvert 11\rangle$</td><td>0.5</td><td>~500</td></tr>
+</table>
+
+<div class="histo"><div class="lbl">|00⟩</div><div class="bar" style="width:50%"></div><div class="val">0.50</div></div>
+<div class="histo"><div class="lbl">|01⟩</div><div class="bar" style="width:0%"></div><div class="val">0.00</div></div>
+<div class="histo"><div class="lbl">|10⟩</div><div class="bar" style="width:0%"></div><div class="val">0.00</div></div>
+<div class="histo"><div class="lbl">|11⟩</div><div class="bar bar2" style="width:50%"></div><div class="val">0.50</div></div>
+
+<h3>(d) Why this circuit produces the target distribution</h3>
+
+<ol>
+  <li>$H$ on q0 makes a 50/50 superposition. Joint state: $\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 10\rangle)$.</li>
+  <li>CNOT links q1 to q0: in the $\lvert 00\rangle$ branch it does nothing; in the $\lvert 10\rangle$ branch it flips q1 to give $\lvert 11\rangle$.</li>
+  <li>Result: superposition of $\lvert 00\rangle$ and $\lvert 11\rangle$ with equal amplitude $\Rightarrow$ Born rule gives $P(00)=P(11)=1/2$, all other outcomes zero.</li>
+</ol>
+
+<div class="box analogy"><span class="ttl">Plain language</span>
+H makes q0 "either 0 or 1, equally likely." CNOT then tells q1, "be whatever q0 is." So you flip one fair coin and the second always matches it.</div>
+
+<hr>
+
+<!-- ================================ PART B ================================ -->
+<h2 id="pb">Part B — Literature Survey</h2>
+
+<div class="q"><span class="ttl">Topic</span>
+Scaling limitations of classical kernel methods (chosen because it ties directly to Module 2's quantum-kernel material).</div>
+
+<p>The full report is written in the instructor's LaTeX template at <code>PartB_Literature_Survey.tex</code>, with a compiled <code>PartB_Literature_Survey.pdf</code> alongside.</p>
+
+<h3>Report structure (matches the template)</h3>
+
+<table>
+<tr><th>Section</th><th>Content</th></tr>
+<tr><td>1. Introduction</td><td>Kernel methods (SVM, kernel ridge, GP, kernel PCA), the kernel trick, applications in healthcare/finance/bioinformatics/signal processing.</td></tr>
+<tr><td>2. Problem Description</td><td>Inputs $(\mathcal{D}, k)$, outputs $\hat y(x_\star)$, Gram matrix $K$ as central object, worked example (RBF-SVM on 500k chest X-rays).</td></tr>
+<tr><td>3. Why is it hard?</td><td>$\mathcal{O}(n^2)$ Gram matrix, $\mathcal{O}(n^3)$ training, curse of dimensionality, expensive structured kernels, no automatic kernel design.</td></tr>
+<tr><td>4. Current classical approaches</td><td>SMO, Random Fourier Features, Nyström, sparse GPs (FITC/SVGP), deep kernel learning — each with limitations.</td></tr>
+<tr><td>5. Key limitations</td><td>Computational cost, accuracy/efficiency trade-off, data growth, expressivity ceiling, hardware parallelism barriers.</td></tr>
+<tr><td>6. Discussion</td><td>Why unsolved (pairwise structure intrinsic); three compounding difficulties; QML connection: $k_Q(x,x') = \lvert\langle\psi(x)\lvert\psi(x')\rangle\rvert^2$.</td></tr>
+<tr><td>7. References</td><td>6 numbered: Schölkopf & Smola 2002; Rahimi & Recht 2007; Havlíček et al. <i>Nature</i> 2019; Schuld & Killoran <i>PRL</i> 2019; Biamonte et al. <i>Nature</i> 2017; Schuld–Sweke–Meyer <i>PRA</i> 2021.</td></tr>
+</table>
+
+<div class="box warn"><span class="ttl">Before submitting</span>
+Replace <code>&lt;your-ID-here&gt;</code> on line 17 of the .tex with your actual student ID.</div>
+
+<hr>
+
+<!-- ================================ RECAP ================================ -->
+<h2 id="recap">Master Recap Table</h2>
+
+<table>
+<tr><th>Problem</th><th>Marks</th><th>Key answer</th></tr>
+<tr><td>1 — Controlled probability</td><td>2</td><td>$R_y(\pi/3)$ on $\lvert 0\rangle$ → $\tfrac{\sqrt 3}{2}\lvert 0\rangle + \tfrac{1}{2}\lvert 1\rangle$, $P(0)=0.75$, $P(1)=0.25$.</td></tr>
+<tr><td>2 — Phase vs measurement</td><td>1.5</td><td>$\lvert +\rangle$ (from H) vs $\lvert -\rangle$ (from H+Z). Identical Z-basis stats, but orthogonal. Phase invisible because Born rule squares amplitude.</td></tr>
+<tr><td>3 — Entanglement analysis</td><td>1.5</td><td>Circuit 1 (H+CNOT) entangled — Bell state. Circuit 2 (H only) separable $\lvert +\rangle\otimes\lvert 0\rangle$. CNOT couples qubit values in every branch.</td></tr>
+<tr><td>4 — Reverse engineering</td><td>2</td><td>Bell state via H then CNOT. $P(00)=P(11)=0.5$.</td></tr>
+<tr><td>B — Literature survey</td><td>3</td><td>Scaling limits of classical kernels: $\mathcal{O}(n^2)$ memory, $\mathcal{O}(n^3)$ training, curse of dimensionality — motivates quantum kernels.</td></tr>
+<tr><th>Total</th><th>10</th><th></th></tr>
+</table>
+
+<h3>Three identities to fall back on</h3>
+<ol>
+  <li><b>Normalisation:</b> $\sum_i \lvert\alpha_i\rvert^2 = 1$.</li>
+  <li><b>Born rule:</b> $P(\text{outcome }i) = \lvert\langle i\lvert\psi\rangle\rvert^2$.</li>
+  <li><b>Unitarity:</b> $U^\dagger U = I$ (preserves norm, reversible).</li>
+</ol>
+
+<p class="note">Every problem in Part A reduces to applying one of these three identities to a small circuit. Once the circuit is clear, the math is bookkeeping.</p>
+
+</body>
+</html>

@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\title{
+\textbf{Birla Institute of Technology and Science, Pilani}\\
+\textbf{Quantum Machine Learning (AIMLZG545)}\\
+\vspace{0.3cm}
+\textbf{Assignment 1: Literature Survey Report}
+}
+
+\author{
+Student Name: Amiya Mandal \\
+Student ID: \texttt{<your-ID-here>}
+}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+%------------------------------------------------
+\section{Introduction}
+
+This report studies the \textbf{scaling limitations of classical
+kernel methods} in machine learning. Kernel methods --- Support Vector
+Machines (SVMs), kernel ridge regression, kernel PCA, and Gaussian
+processes --- are a foundational family of algorithms that learn
+non-linear decision boundaries by mapping data into a high-dimensional
+feature space and then applying a linear model in that
+space~[1]. The key device that makes them practical is
+the \emph{kernel trick}: replace explicit feature evaluations
+$\phi(x)$ with a similarity function
+$k(x,x') = \langle\phi(x),\phi(x')\rangle$ that can be computed
+directly from the inputs.
+
+Kernel methods are widely deployed across \textbf{healthcare}
+(SVMs for disease classification and medical image diagnosis),
+\textbf{finance} (credit-risk scoring, fraud detection),
+\textbf{bioinformatics} (sequence and graph kernels for proteins and
+molecules), and \textbf{signal processing}. They are important because
+they provide strong theoretical guarantees (margin theory, RKHS
+analysis), produce interpretable similarity-based models, and remained
+the state of the art for many tasks until the rise of deep learning.
+
+The reason this topic is relevant to quantum machine learning is that
+quantum kernel methods --- in which classical data $x$ is encoded into
+a quantum state $\lvert\psi(x)\rangle$ and the kernel becomes
+$k_Q(x,x') = |\langle\psi(x)|\psi(x')\rangle|^{2}$ --- have been
+proposed as a candidate route around the classical bottlenecks
+discussed below~[3, 4].
+
+%------------------------------------------------
+\section{Problem Description}
+
+\textbf{Inputs.} A training set
+$\mathcal{D}=\{(x_i, y_i)\}_{i=1}^{n}$ where each
+$x_i \in \mathbb{R}^{d}$ is a feature vector and $y_i$ is a label
+(binary or real-valued, depending on the task). A user-supplied
+\emph{kernel function} $k:\mathbb{R}^{d}\times\mathbb{R}^{d}\to\mathbb{R}$
+encodes the assumed notion of similarity between data points.
+
+\textbf{Outputs.} A trained model that, given a new input
+$x_{\star}$, returns a prediction $\hat{y}(x_{\star})$ computed from
+similarities $k(x_{\star}, x_i)$ against (a subset of) the training
+data.
+
+\textbf{Central object.} All kernel methods operate through the
+$n\times n$ \emph{Gram matrix}
+$K \in \mathbb{R}^{n\times n}$ with
+$K_{ij} = k(x_i, x_j)$. For the SVM, training reduces to the dual
+quadratic program
+\[
+   \max_{\alpha}\; \sum_{i=1}^{n}\alpha_i
+   \;-\; \tfrac{1}{2}\sum_{i,j=1}^{n}\alpha_i\alpha_j y_i y_j K_{ij},
+\]
+subject to box and equality constraints on $\alpha$. For kernel ridge
+regression, the closed-form solution is
+$\hat{y}(x_{\star}) = k_{\star}^{\top}(K + \lambda I)^{-1} y$, where
+$k_{\star,i} = k(x_{\star}, x_i)$.
+
+\textbf{Example scenario --- medical image classification.}
+A hospital has $n = 500{,}000$ chest X-ray images labelled
+``pneumonia'' or ``healthy''. Each image is represented as a
+$d$-dimensional feature vector. To train an RBF-kernel SVM the
+algorithm must evaluate $n^{2}/2 = 1.25 \times 10^{11}$ pairwise
+similarities and store a Gram matrix of roughly $1$~TB in single
+precision, before the cubic-time solver even starts. This is precisely
+the regime in which classical kernel methods become impractical.
+
+%------------------------------------------------
+\section{Why is the Problem Hard?}
+
+\textbf{Time complexity.} The Gram matrix has $n^2$ entries, so just
+constructing it is $\mathcal{O}(n^2 d)$ in floating-point work. Solving
+the SVM dual is in general $\mathcal{O}(n^3)$, the same complexity as
+inverting $K$ for kernel ridge regression. For $n = 10^{6}$ this is
+$10^{18}$ basic operations --- not feasible on commodity hardware
+even with very fast solvers~[1].
+
+\textbf{Memory.} A dense Gram matrix at $n = 10^{6}$ in single
+precision occupies $4 \times 10^{12}$ bytes ($4$~TB). The matrix does
+not fit in RAM and cannot be efficiently streamed because the solver
+needs random access to its entries.
+
+\textbf{Curse of dimensionality.} For high feature dimension $d$ the
+Euclidean distances on which standard kernels (RBF, Mat\'ern,
+polynomial) rely become concentrated, eroding their discriminative
+power. The sample complexity required to learn a generic Lipschitz
+function in $\mathbb{R}^{d}$ grows exponentially with $d$, so for
+genuinely high-dimensional data the number of training points needed
+grows faster than any feasible algorithm can train on.
+
+\textbf{Scalability of the kernel itself.} Some structured kernels
+(graph kernels, string kernels, optimal-transport kernels) have
+\emph{per-evaluation} cost much higher than the input dimension --- for
+example, a Weisfeiler--Lehman graph kernel can cost
+$\mathcal{O}(h \cdot |E|)$ per pair for $h$ iterations on graphs with
+$|E|$ edges. This compounds with the $n^{2}$ pairs.
+
+\textbf{No automatic kernel design.} Performance is dominated by the
+kernel choice. There is no general procedure for designing or
+discovering a kernel that captures the right similarity for an
+unfamiliar data modality, and a poor kernel cannot be repaired by
+training: the kernel \emph{is} the model.
+
+%------------------------------------------------
+\section{Current Classical Approaches}
+
+To cope with the limits above, practitioners use one or more of the
+following strategies, each with serious trade-offs.
+
+\textbf{Sequential Minimal Optimisation (SMO) and decomposition
+methods.} The standard SVM solver. Converges in many iterations of
+small sub-problems and is memory-efficient per iteration, but is still
+super-quadratic in $n$ in the worst case and cannot avoid touching
+$\mathcal{O}(n^{2})$ kernel entries during
+training~[1].
+
+\textbf{Random Fourier Features (RFF).} Rahimi and
+Recht~[2] showed that shift-invariant kernels can be
+approximated by an explicit random low-dimensional feature map
+$z(x)\in\mathbb{R}^{D}$ such that
+$k(x,x') \approx z(x)^{\top} z(x')$. After this approximation, a
+\emph{linear} algorithm in the $D$-dimensional space recovers the
+behaviour of a kernel method in time $\mathcal{O}(nD)$ rather than
+$\mathcal{O}(n^3)$. This is widely used in practice but only applies to
+a restricted family of kernels and introduces an approximation error.
+
+\textbf{Nystr\"om approximation.} Selects $m \ll n$ landmark
+points and approximates $K$ by a low-rank factorisation derived from
+the columns of $K$ at those landmarks. Reduces memory and solve cost
+to $\mathcal{O}(nm + m^3)$ but trades accuracy for speed and is
+sensitive to how the landmarks are sampled.
+
+\textbf{Sparse approximations for Gaussian processes.} Inducing-point
+methods such as FITC and SVGP play the same role as Nystr\"om for
+probabilistic kernel models; they make GP inference tractable on large
+datasets but introduce variational gaps and assumptions on the data
+distribution.
+
+\textbf{Deep kernel learning and neural kernels.} Combine a neural
+network feature extractor with a kernel on the learned
+representation. Effective in practice but inherits all the
+optimisation difficulties of deep learning and largely sidesteps,
+rather than solves, the scaling problem.
+
+%------------------------------------------------
+\section{Key Limitations}
+
+\textbf{Computational cost.} Exact training is $\mathcal{O}(n^3)$ in
+time and $\mathcal{O}(n^2)$ in memory; both are prohibitive for the
+$n \gtrsim 10^{5}$ regime where modern datasets live.
+
+\textbf{Accuracy vs efficiency trade-off.} Every scalable
+approximation (RFF, Nystr\"om, sparse GPs, deep kernels) introduces a
+controllable but non-zero error and limits the family of kernels that
+can be expressed. Practitioners face a hard choice between exact but
+unscalable and scalable but approximate.
+
+\textbf{Data requirements.} Kernel methods need to keep training
+points around in some form --- either as support vectors at inference
+time or as inducing points during training --- so memory grows with
+data even after training, in contrast to parametric models like neural
+networks.
+
+\textbf{Expressivity ceiling.} The hypothesis space is fixed by the
+kernel; universal approximation results require unbounded model
+complexity (all $n$ points becoming support vectors), which directly
+collides with the scaling limits above.
+
+\textbf{Hardware-bound parallelism.} The cubic solve and the dense
+Gram matrix are difficult to distribute efficiently across machines
+because of the dense pairwise dependencies; GPU acceleration helps
+constant factors but not asymptotics.
+
+%------------------------------------------------
+\section{Discussion}
+
+\textbf{Why is this problem still unsolved?} The scaling barriers are
+not engineering accidents --- they follow from the mathematical
+structure of the method. The Gram matrix is an intrinsic object that
+encodes \emph{all} pairwise relationships; classical algorithms have
+no way to learn from those relationships without, in some sense,
+touching all $n^{2}$ of them. Decades of approximation theory have
+pushed back the constants and produced rigorous low-rank or random
+projections, but no classical algorithm has shown how to obtain the
+exact performance of a kernel SVM at sub-quadratic cost in $n$ for
+arbitrary kernels.
+
+\textbf{What makes it fundamentally difficult?} Three forces
+compound:
+\begin{enumerate}
+    \item \emph{Pairwise structure.} Kernel methods depend on the full
+          $n\times n$ similarity matrix; reducing the number of pairs
+          that have to be considered necessarily approximates the
+          model.
+    \item \emph{High-dimensional geometry.} In the regimes where
+          kernel methods are most useful --- complex data, high $d$ ---
+          classical distance measures lose discriminative power
+          (concentration of distances), so even a fast Gram matrix
+          would not by itself yield a good model.
+    \item \emph{Coupling of kernel choice and performance.} Because
+          the kernel determines the entire hypothesis space, finding
+          a good kernel is a model-selection problem rather than a
+          training problem, and there is no general algorithm for it.
+\end{enumerate}
+
+\textbf{Why this matters for QML.} A quantum computer with $n$ qubits
+manipulates amplitude vectors in a $2^{n}$-dimensional complex Hilbert
+space. Encoding a classical data point as
+$\lvert\psi(x)\rangle = U(x)\lvert 0\rangle^{\otimes n}$ produces a
+data-dependent feature map into this exponentially large space, and
+quantum measurement gives direct access to the overlap
+$|\langle\psi(x)|\psi(x')\rangle|^{2}$~[3, 4]. Whether this resolves any of the three
+difficulties above on real-world datasets is an open empirical
+question and one of the main motivations of quantum machine learning
+research~[5]. Issues such as data encoding cost, the
+sampling overhead of estimating overlaps to high precision, and
+hardware noise must be resolved before a definitive quantum advantage
+for kernel methods can be demonstrated~[6].
+
+%------------------------------------------------
+\section{References}
+
+\begin{enumerate}
+    \item B.~Sch\"olkopf and A.~J.~Smola, \emph{Learning with Kernels:
+          Support Vector Machines, Regularization, Optimization, and
+          Beyond}, MIT Press, 2002.
+    \item A.~Rahimi and B.~Recht, ``Random Features for Large-Scale
+          Kernel Machines,'' \emph{Advances in Neural Information
+          Processing Systems 20 (NeurIPS)}, 2007.
+    \item V.~Havl\'i\v{c}ek, A.~D.~C\'orcoles, K.~Temme, A.~W.~Harrow,
+          A.~Kandala, J.~M.~Chow, and J.~M.~Gambetta, ``Supervised
+          learning with quantum-enhanced feature spaces,''
+          \emph{Nature}, vol.~567, pp.~209--212, 2019.
+    \item M.~Schuld and N.~Killoran, ``Quantum machine learning in
+          feature Hilbert spaces,'' \emph{Physical Review Letters},
+          vol.~122, p.~040504, 2019.
+    \item J.~Biamonte, P.~Wittek, N.~Pancotti, P.~Rebentrost, N.~Wiebe,
+          and S.~Lloyd, ``Quantum machine learning,'' \emph{Nature},
+          vol.~549, pp.~195--202, 2017.
+    \item M.~Schuld, R.~Sweke, and J.~J.~Meyer, ``Effect of data
+          encoding on the expressive power of variational
+          quantum-machine-learning models,'' \emph{Physical Review A},
+          vol.~103, p.~032430, 2021.
+\end{enumerate}
+
+%------------------------------------------------
+\end{document}

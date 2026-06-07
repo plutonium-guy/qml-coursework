@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Problem 2 — Phase vs Measurement</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{ --bg:#fafaf7; --fg:#1f2328; --muted:#57606a; --accent:#5b3fbf; --accent2:#0e7c66;
+  --card:#fff; --border:#e1e4e8; --code-bg:#f3f1ec; --tbl-head:#efeae0;
+  --intuit:#fff5d6; --intuit-br:#e0c060;
+  --example:#eafbf2; --example-br:#3eb37c;
+  --warn:#ffe1e1; --warn-br:#d97a7a;
+  --analogy:#e2efff; --analogy-br:#5a96d0;
+  --recap:#f1ecff; --recap-br:#9e7ad6;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15171a; --fg:#e6e8eb; --muted:#9aa3ad; --accent:#b39bff; --accent2:#5fd3b1;
+         --card:#1d2024; --border:#2b2f36; --code-bg:#22262c; --tbl-head:#22262c;
+         --intuit:#3a3220; --intuit-br:#a18638;
+         --example:#1d2e26; --example-br:#3eb37c;
+         --warn:#3a2424; --warn-br:#c46a6a;
+         --analogy:#1f2e3f; --analogy-br:#4a86c4;
+         --recap:#27213a; --recap-br:#9b80d0;}
+}
+html,body{ background:var(--bg); color:var(--fg);}
+body{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height:1.7; max-width:900px; margin:0 auto; padding: 2.5rem 1.5rem 4rem;}
+h1{ font-size:2rem; border-bottom:2px solid var(--accent); padding-bottom:.4rem;}
+h2{ font-size:1.35rem; margin-top:2.2rem; color:var(--accent);}
+h3{ font-size:1.08rem; margin-top:1.4rem; color:var(--accent2);}
+code{ background:var(--code-bg); padding:.1em .35em; border-radius:4px; font-family: ui-monospace, Menlo, monospace; font-size:.92em;}
+pre{ background:var(--code-bg); padding:1rem; border-radius:8px; overflow:auto; border:1px solid var(--border); font-family: ui-monospace, Menlo, monospace; line-height:1.45;}
+table{ border-collapse:collapse; width:100%; margin:1rem 0; background:var(--card); border:1px solid var(--border); border-radius:8px; overflow:hidden;}
+th,td{ padding:.55rem .8rem; border-bottom:1px solid var(--border); text-align:left; vertical-align:top;}
+th{ background:var(--tbl-head);}
+tr:last-child td{ border-bottom:none;}
+.box{ border-left:6px solid; border-radius:8px; padding:.9rem 1.1rem; margin:1rem 0;}
+.box .ttl{ display:block; font-weight:700; font-size:.82rem; letter-spacing:.06em; text-transform:uppercase; margin-bottom:.3rem;}
+.intuit{ background:var(--intuit); border-color:var(--intuit-br);}
+.example{ background:var(--example); border-color:var(--example-br);}
+.warn{ background:var(--warn); border-color:var(--warn-br);}
+.analogy{ background:var(--analogy); border-color:var(--analogy-br);}
+.recap{ background:var(--recap); border-color:var(--recap-br);}
+hr{ border:none; border-top:1px solid var(--border); margin:2rem 0;}
+.bar{ background:var(--accent); height:14px; border-radius:3px; display:inline-block; vertical-align:middle;}
+.bar2{ background:var(--accent2);}
+.histo{ display:flex; align-items:center; gap:1rem; margin:.4rem 0;}
+.histo .lbl{ width:3.5rem; font-family:monospace;}
+.histo .val{ width:3.5rem; text-align:right; font-family:monospace; color:var(--muted);}
+.col2{ display:grid; grid-template-columns:1fr 1fr; gap:1rem;}
+@media (max-width:680px){ .col2{ grid-template-columns:1fr;}}
+.col2 > div{ background:var(--card); border:1px solid var(--border); border-radius:8px; padding:1rem;}
+.col2 h3{ margin-top:0;}
+</style>
+</head>
+<body>
+
+<h1>Problem 2 — Phase vs Measurement</h1>
+
+<p><b>Task:</b> Design two single-qubit circuits whose <i>final states</i> differ <b>only by phase</b>, but whose <b>Z-basis measurement probabilities are identical</b>. Then explain why measurement can't tell them apart.</p>
+
+<h2>Setup — the design choice</h2>
+
+<p>We'll build two circuits that prepare two famous states: $\lvert +\rangle$ and $\lvert -\rangle$. They look almost identical:</p>
+
+$$\lvert +\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle + \lvert 1\rangle),\qquad \lvert -\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle - \lvert 1\rangle).$$
+
+<p>The <b>only</b> difference: the sign in front of $\lvert 1\rangle$. That's a <b>relative phase</b> of $\pi$ (i.e. a $-1 = e^{i\pi}$ factor on the $\lvert 1\rangle$ component).</p>
+
+<div class="box intuit">
+<span class="ttl">Why this is the textbook example</span>
+$\lvert +\rangle$ and $\lvert -\rangle$ have <b>identical Z-basis probabilities</b> (both 50/50), but they are actually <b>orthogonal</b> — perfectly distinguishable — if you measure in the X-basis. They're the canonical demonstration that "phase is invisible in the wrong basis."
+</div>
+
+<hr>
+
+<h2>(a) The two circuits</h2>
+
+<div class="col2">
+<div>
+<h3>Circuit A — prepares $\lvert +\rangle$</h3>
+<pre>
+       ┌───┐  ┌───┐
+|0⟩ ───┤ H ├──┤ M ├═══ classical bit
+       └───┘  └───┘
+</pre>
+<p>Step-by-step:</p>
+<ul>
+  <li>$H\lvert 0\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle + \lvert 1\rangle) = \lvert +\rangle$.</li>
+</ul>
+</div>
+
+<div>
+<h3>Circuit B — prepares $\lvert -\rangle$</h3>
+<pre>
+       ┌───┐  ┌───┐  ┌───┐
+|0⟩ ───┤ H ├──┤ Z ├──┤ M ├═══ classical bit
+       └───┘  └───┘  └───┘
+</pre>
+<p>Step-by-step:</p>
+<ul>
+  <li>$H\lvert 0\rangle = \lvert +\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle + \lvert 1\rangle)$.</li>
+  <li>$Z\lvert +\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle - \lvert 1\rangle) = \lvert -\rangle$.</li>
+</ul>
+</div>
+</div>
+
+<p>Qiskit-style code:</p>
+<pre><code>from qiskit import QuantumCircuit
+# Circuit A
+qcA = QuantumCircuit(1, 1); qcA.h(0); qcA.measure(0, 0)
+# Circuit B
+qcB = QuantumCircuit(1, 1); qcB.h(0); qcB.z(0); qcB.measure(0, 0)</code></pre>
+
+<div class="box example">
+<span class="ttl">The two final states (before measurement)</span>
+$\lvert\psi_A\rangle = \dfrac{1}{\sqrt 2}\begin{pmatrix}1\\ 1\end{pmatrix},\qquad \lvert\psi_B\rangle = \dfrac{1}{\sqrt 2}\begin{pmatrix}1\\ -1\end{pmatrix}.$<br>
+Only the second amplitude flipped sign. That's the phase.
+</div>
+
+<hr>
+
+<h2>(b) Output distributions (Z-basis measurement)</h2>
+
+<p>Apply the Born rule $P(i) = \lvert\alpha_i\rvert^2$ to each state:</p>
+
+<table>
+<tr><th>State</th><th>$P(0)$</th><th>$P(1)$</th></tr>
+<tr><td>$\lvert +\rangle$ (Circuit A)</td><td>$\lvert 1/\sqrt 2\rvert^2 = 1/2$</td><td>$\lvert 1/\sqrt 2\rvert^2 = 1/2$</td></tr>
+<tr><td>$\lvert -\rangle$ (Circuit B)</td><td>$\lvert 1/\sqrt 2\rvert^2 = 1/2$</td><td>$\lvert {-}1/\sqrt 2\rvert^2 = 1/2$</td></tr>
+</table>
+
+<p>Notice the squaring kills the minus sign: $\lvert -1/\sqrt 2\rvert^2 = (-1/\sqrt 2)(-1/\sqrt 2) = 1/2$, identical to the positive case.</p>
+
+<p><b>Histogram from Circuit A (1000 shots):</b></p>
+<div class="histo"><div class="lbl">|0⟩</div><div class="bar" style="width:50%"></div><div class="val">~500</div></div>
+<div class="histo"><div class="lbl">|1⟩</div><div class="bar bar2" style="width:50%"></div><div class="val">~500</div></div>
+
+<p><b>Histogram from Circuit B (1000 shots):</b></p>
+<div class="histo"><div class="lbl">|0⟩</div><div class="bar" style="width:50%"></div><div class="val">~500</div></div>
+<div class="histo"><div class="lbl">|1⟩</div><div class="bar bar2" style="width:50%"></div><div class="val">~500</div></div>
+
+<p><b>Visually indistinguishable.</b> Both look like fair coins.</p>
+
+<hr>
+
+<h2>(c) Are the states physically identical? <span style="color:var(--accent2)">No.</span></h2>
+
+<p>Even though they produce the same Z-basis histogram, the two states $\lvert +\rangle$ and $\lvert -\rangle$ are <b>not the same quantum state</b>. They are, in fact, <b>orthogonal</b>:</p>
+
+$$\langle +\lvert -\rangle = \tfrac{1}{\sqrt 2}\!\begin{pmatrix}1 & 1\end{pmatrix} \cdot \tfrac{1}{\sqrt 2}\!\begin{pmatrix}1\\ -1\end{pmatrix} = \tfrac{1}{2}(1 - 1) = 0.$$
+
+<p>Inner product = 0 means the two states are <b>as different as two quantum states can be</b> — they're 100% perfectly distinguishable… <i>if you measure them the right way</i>.</p>
+
+<div class="box analogy">
+<span class="ttl">Global phase vs relative phase — important nuance</span>
+<ul>
+  <li><b>Global phase</b> — multiplying the <i>whole</i> state by $e^{i\theta}$. Physically <b>invisible</b>: $\lvert\psi\rangle$ and $e^{i\theta}\lvert\psi\rangle$ are literally the same quantum state for all measurements in all bases.</li>
+  <li><b>Relative phase</b> — different phases on different basis components, like the sign flip between $\lvert +\rangle$ and $\lvert -\rangle$. Physically <b>real</b>: it shows up when you measure in a basis sensitive to it.</li>
+</ul>
+$\lvert +\rangle$ vs $\lvert -\rangle$ is a <b>relative</b> phase difference — that's why it's detectable in principle.
+</div>
+
+<h3>Proof that they ARE distinguishable — switch to the X-basis</h3>
+
+<p>The X-basis is $\{\lvert +\rangle, \lvert -\rangle\}$. Measuring "in the X-basis" really just means: apply an $H$ gate first (which maps $\lvert +\rangle \to \lvert 0\rangle$ and $\lvert -\rangle \to \lvert 1\rangle$), then do a normal Z-basis measurement.</p>
+
+<table>
+<tr><th>Circuit</th><th>State before $H$</th><th>State after $H$</th><th>X-basis outcome probabilities</th></tr>
+<tr><td>A then H</td><td>$\lvert +\rangle$</td><td>$H\lvert +\rangle = \lvert 0\rangle$</td><td>$P(+) = 1,\ P(-) = 0$</td></tr>
+<tr><td>B then H</td><td>$\lvert -\rangle$</td><td>$H\lvert -\rangle = \lvert 1\rangle$</td><td>$P(+) = 0,\ P(-) = 1$</td></tr>
+</table>
+
+<p><b>Perfect, deterministic distinction</b> in the X-basis. So the states aren't just "a little different" — they are <i>maximally</i> different. The original Z-basis measurement just happened to be blind to that difference.</p>
+
+<hr>
+
+<h2>(d) Why does Z-basis measurement fail to distinguish them?</h2>
+
+<p>Three layers of explanation, from most concrete to most conceptual:</p>
+
+<h3>1) Algebraic reason — the Born rule squares away the sign</h3>
+
+<p>The measurement probability $P(i) = \lvert\alpha_i\rvert^2$ depends only on the <b>magnitude</b> of the amplitude, not its sign or complex phase. The sign flip on $\lvert 1\rangle$ that distinguishes $\lvert +\rangle$ from $\lvert -\rangle$ vanishes the instant you square:</p>
+
+$$P_A(1) = \left|\tfrac{1}{\sqrt 2}\right|^2 = \tfrac{1}{2},\qquad P_B(1) = \left|\tfrac{-1}{\sqrt 2}\right|^2 = \tfrac{1}{2}.$$
+
+<h3>2) Geometric reason — they overlap in the right way</h3>
+
+<p>Z-basis measurement projects the state onto $\lvert 0\rangle$ or $\lvert 1\rangle$. Both $\lvert +\rangle$ and $\lvert -\rangle$ have <b>identical projections</b> onto these two directions (both project to $1/\sqrt 2$ in magnitude). On the Bloch sphere, $\lvert +\rangle$ and $\lvert -\rangle$ sit on opposite sides of the equator — but the Z-axis can't tell "front" from "back" of the equator; it only sees north-vs-south.</p>
+
+<h3>3) Conceptual reason — basis choice is part of the measurement</h3>
+
+<div class="box recap">
+<span class="ttl">The deep lesson</span>
+A measurement is two things: (1) the state, and (2) the <b>basis you measure in</b>. Two states can be different but invisible in basis $A$ and perfectly distinguishable in basis $B$. <b>Choosing the wrong basis throws away the information that distinguishes them.</b>
+</div>
+
+<p>Concretely: phase information lives in the relative orientation of amplitudes (their signs / complex phases). Z-basis measurement only sees magnitudes. If the difference between two states is purely in the phases, Z-basis is blind to it. Switch to X-basis (or Y-basis, depending on where the phase lives) and the difference reappears as a measurable outcome.</p>
+
+<hr>
+
+<h2>One-line summary</h2>
+
+<div class="box recap">
+$\lvert +\rangle$ and $\lvert -\rangle$ <b>differ by a relative phase</b> ($-1$ on the $\lvert 1\rangle$ component). The Born rule's <b>squared magnitude</b> erases that sign, so Z-basis measurement reports identical 50/50 statistics — but the states are actually <b>orthogonal</b>, and an X-basis measurement (Hadamard, then measure) tells them apart perfectly.
+</div>
+
+<h2>Quick recap table</h2>
+
+<table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>Circuit A</td><td>$\lvert 0\rangle \to H \to \lvert +\rangle$</td></tr>
+<tr><td>Circuit B</td><td>$\lvert 0\rangle \to H \to Z \to \lvert -\rangle$</td></tr>
+<tr><td>Final states</td><td>$\tfrac{1}{\sqrt 2}(1, 1)^\top$ vs $\tfrac{1}{\sqrt 2}(1, -1)^\top$</td></tr>
+<tr><td>Phase difference</td><td>Relative phase of $\pi$ on the $\lvert 1\rangle$ component</td></tr>
+<tr><td>Z-basis $P(0), P(1)$</td><td>$0.5,\ 0.5$ for both — identical</td></tr>
+<tr><td>Physically the same?</td><td><b>No</b> — they are orthogonal ($\langle +\lvert -\rangle = 0$)</td></tr>
+<tr><td>Distinguishable how?</td><td>Apply $H$ then measure (X-basis): Circuit A → always 0, Circuit B → always 1</td></tr>
+<tr><td>Why Z-basis fails</td><td>Probabilities depend on $\lvert\alpha\rvert^2$, which discards phase</td></tr>
+</table>
+
+</body>
+</html>

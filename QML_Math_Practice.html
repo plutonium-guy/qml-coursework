@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QML Math Practice — Exam-Style Problems</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{
+  --bg:#fafaf7; --fg:#1f2328; --muted:#57606a; --accent:#5b3fbf; --accent2:#0e7c66;
+  --card:#fff; --border:#e1e4e8; --code-bg:#f3f1ec; --tbl-head:#efeae0;
+  --q-bg:#f4f0fb; --s-bg:#eef9f4;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15171a; --fg:#e6e8eb; --muted:#9aa3ad; --accent:#b39bff; --accent2:#5fd3b1;
+         --card:#1d2024; --border:#2b2f36; --code-bg:#22262c; --tbl-head:#22262c;
+         --q-bg:#241f33; --s-bg:#1c2a26;}
+}
+html,body{ background:var(--bg); color:var(--fg);}
+body{
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height:1.65; max-width:900px; margin:0 auto; padding:2.5rem 1.5rem 4rem;
+}
+h1{ font-size:2.1rem; border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin-top:0;}
+h2{ font-size:1.5rem; margin-top:2.6rem; color:var(--accent); border-bottom:1px solid var(--border); padding-bottom:.3rem;}
+h3{ font-size:1.1rem; margin-top:1.4rem;}
+p,li{ font-size:1rem;}
+code{ background:var(--code-bg); padding:.1em .35em; border-radius:4px; font-size:.92em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}
+.q, .s{ border-radius:10px; padding:.9rem 1.1rem; margin:.6rem 0 1.1rem; border:1px solid var(--border);}
+.q{ background:var(--q-bg);} .s{ background:var(--s-bg);}
+.q .label, .s .label{ display:inline-block; font-weight:700; letter-spacing:.04em; font-size:.78rem;
+  text-transform:uppercase; padding:.15rem .5rem; border-radius:999px; margin-bottom:.4rem;}
+.q .label{ background:var(--accent); color:#fff;}
+.s .label{ background:var(--accent2); color:#fff;}
+.qid{ color:var(--muted); font-weight:600; margin-right:.4rem;}
+hr{ border:none; border-top:1px solid var(--border); margin:2.5rem 0;}
+table{ border-collapse:collapse; width:100%; margin:.6rem 0; font-size:.95rem;}
+th,td{ padding:.45rem .7rem; border-bottom:1px solid var(--border); text-align:left;}
+th{ background:var(--tbl-head);}
+.note{ color:var(--muted); font-size:.95rem;}
+mjx-container[display="true"]{ overflow-x:auto; overflow-y:hidden;}
+</style>
+</head>
+<body>
+
+<h1>QML Math Practice — Exam-Style Problems</h1>
+<p class="note">Twelve multi-step problems spanning complex numbers, bra-ket algebra, tensor products, unitaries, gates, circuits, encoding, and the squared-distance classifier. Each problem is followed by a full worked solution.</p>
+
+<h2>Section A — Complex amplitudes, normalisation, phase</h2>
+
+<div class="q">
+<span class="label">Problem</span> <span class="qid">A1.</span>
+A qubit is prepared in the (unnormalised) state $\lvert\psi\rangle = (1+i)\lvert 0\rangle + (1-2i)\lvert 1\rangle$.
+<ol>
+  <li>Find the normalisation constant $\mathcal{N}$ so that $\mathcal{N}\lvert\psi\rangle$ is a valid quantum state.</li>
+  <li>Compute $P(0)$ and $P(1)$ in the Z-basis.</li>
+  <li>Write the state in polar form $\alpha = r_0 e^{i\phi_0}\lvert 0\rangle + r_1 e^{i\phi_1}\lvert 1\rangle$.</li>
+  <li>Find the global phase you can factor out to make $\alpha_0$ real and positive, and write the resulting state.</li>
+</ol>
+</div>
+
+<div class="s">
+<span class="label">Solution</span>
+<p><b>(1)</b> $\lvert 1+i\rvert^2 = 1^2+1^2 = 2$, $\lvert 1-2i\rvert^2 = 1+4=5$. Sum $=7$, so $\mathcal{N}=1/\sqrt{7}$.</p>
+<p><b>(2)</b> $P(0) = 2/7,\ P(1) = 5/7$.</p>
+<p><b>(3)</b> $1+i = \sqrt 2\, e^{i\pi/4}$, $1-2i = \sqrt 5\, e^{-i\arctan 2}$. With $\theta_1 = \arctan 2 \approx 1.1071$ rad,
+$$\lvert\psi\rangle = \tfrac{1}{\sqrt 7}\!\left(\sqrt 2\, e^{i\pi/4}\lvert 0\rangle + \sqrt 5\, e^{-i\theta_1}\lvert 1\rangle\right).$$</p>
+<p><b>(4)</b> Pull out global phase $e^{i\pi/4}$:
+$$\lvert\psi\rangle \simeq \tfrac{1}{\sqrt 7}\!\left(\sqrt 2\,\lvert 0\rangle + \sqrt 5\, e^{-i(\theta_1+\pi/4)}\lvert 1\rangle\right).$$
+The relative phase $\phi = -(\theta_1 + \pi/4) \approx -1.892$ rad ($\approx -108.4^\circ$). Global phases are physically irrelevant; only the relative phase $\phi$ affects interference.</p>
+</div>
+
+<div class="q">
+<span class="label">Problem</span> <span class="qid">A2.</span>
+Two states $\lvert\psi_A\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle + \lvert 1\rangle)$ and $\lvert\psi_B\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle + e^{i\phi}\lvert 1\rangle)$ have identical Z-basis measurement probabilities for all $\phi$. Show that they differ measurably in the X-basis, and compute $P(+)$ for $\lvert\psi_B\rangle$ as a function of $\phi$.
+</div>
+
+<div class="s">
+<span class="label">Solution</span>
+<p>Z-basis: $P_A(0) = P_B(0) = 1/2$ — identical, so Z-basis cannot distinguish them.</p>
+<p>X-basis vectors: $\lvert\pm\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle \pm \lvert 1\rangle)$. Then
+$$\langle +\lvert\psi_B\rangle = \tfrac{1}{\sqrt 2}\!\left(\tfrac{1}{\sqrt 2} + \tfrac{e^{i\phi}}{\sqrt 2}\right) = \tfrac{1}{2}(1+e^{i\phi}).$$
+$$P_B(+) = \lvert\tfrac{1}{2}(1+e^{i\phi})\rvert^2 = \tfrac{1}{4}(1+e^{i\phi})(1+e^{-i\phi}) = \tfrac{1}{4}(2+2\cos\phi) = \cos^2(\phi/2).$$</p>
+<p>For $\phi = 0$ (= $\lvert+\rangle$): $P(+) = 1$. For $\phi = \pi$ (= $\lvert-\rangle$): $P(+) = 0$. Phase is invisible in Z, visible in X — <em>choosing a basis = choosing what feature to extract</em>.</p>
+</div>
+
+<h2>Section B — Bra-ket algebra & inner products</h2>
+
+<div class="q">
+<span class="label">Problem</span> <span class="qid">B1.</span>
+Given $\lvert u\rangle = \tfrac{1}{\sqrt 3}(\lvert 0\rangle + i\lvert 1\rangle + \lvert 1\rangle)$... wait — written more cleanly: $\lvert u\rangle = \tfrac{1}{\sqrt 3}\big(\lvert 0\rangle + (1+i)\lvert 1\rangle\big)$ and $\lvert v\rangle = \tfrac{1}{2}(\lvert 0\rangle + \sqrt 3\, e^{i\pi/3}\lvert 1\rangle)$.
+<ol>
+  <li>Verify both are normalised.</li>
+  <li>Compute $\langle u\lvert v\rangle$.</li>
+  <li>Compute the transition probability $\lvert\langle u\lvert v\rangle\rvert^2$.</li>
+  <li>Verify conjugate symmetry $\langle v\lvert u\rangle = \langle u\lvert v\rangle^*$.</li>
+</ol>
+</div>
+
+<div class="s">
+<span class="label">Solution</span>
+<p><b>(1)</b> $\lvert u\rangle$: $\tfrac{1}{3}(1 + \lvert 1+i\rvert^2) = \tfrac{1}{3}(1+2) = 1$. $\lvert v\rangle$: $\tfrac{1}{4}(1 + 3) = 1$. Both normalised.</p>
+<p><b>(2)</b> $\langle u\rvert = \tfrac{1}{\sqrt 3}\big(\langle 0\rvert + (1-i)\langle 1\rvert\big)$ (conjugate each amplitude).
+$$\langle u\lvert v\rangle = \tfrac{1}{\sqrt 3}\cdot \tfrac{1}{2}\big(1\cdot 1 + (1-i)\cdot \sqrt 3\, e^{i\pi/3}\big) = \tfrac{1}{2\sqrt 3}\big(1 + (1-i)\sqrt 3\, e^{i\pi/3}\big).$$
+With $e^{i\pi/3} = \tfrac{1}{2} + i\tfrac{\sqrt 3}{2}$ and $(1-i)e^{i\pi/3} = e^{i\pi/3}\cdot \sqrt 2\, e^{-i\pi/4} = \sqrt 2\, e^{i\pi/12}$,
+$$\langle u\lvert v\rangle = \tfrac{1}{2\sqrt 3}\big(1 + \sqrt 6\, e^{i\pi/12}\big).$$
+Numerically: $\sqrt 6 e^{i\pi/12}\approx 2.449(\cos 15^\circ + i\sin 15^\circ)\approx 2.366 + 0.634 i$, so
+$$\langle u\lvert v\rangle \approx \tfrac{1}{2\sqrt 3}(3.366 + 0.634 i) \approx 0.972 + 0.183 i.$$</p>
+<p><b>(3)</b> $\lvert\langle u\lvert v\rangle\rvert^2 \approx 0.972^2 + 0.183^2 \approx 0.978$. The states overlap strongly (very similar).</p>
+<p><b>(4)</b> $\langle v\lvert u\rangle = \langle u\lvert v\rangle^* \approx 0.972 - 0.183 i$. Conjugate symmetry holds.</p>
+</div>
+
+<div class="q">
+<span class="label">Problem</span> <span class="qid">B2.</span>
+Show that $\{\lvert a\rangle, \lvert b\rangle\}$ with
+$$\lvert a\rangle = \tfrac{1}{\sqrt 2}\!\begin{pmatrix}1\\ i\end{pmatrix},\quad \lvert b\rangle = \tfrac{1}{\sqrt 2}\!\begin{pmatrix}i\\ 1\end{pmatrix}$$
+forms an orthonormal basis, and expand $\lvert\psi\rangle = \tfrac{\sqrt 3}{2}\lvert 0\rangle + \tfrac{1}{2}\lvert 1\rangle$ in this basis.
+</div>
+
+<div class="s">
+<span class="label">Solution</span>
+<p><b>Normalisation:</b> $\langle a\lvert a\rangle = \tfrac{1}{2}(1\cdot 1 + (-i)\cdot i) = \tfrac{1}{2}(1+1) = 1$. Similarly $\langle b\lvert b\rangle = 1$.</p>
+<p><b>Orthogonality:</b> $\langle a\lvert b\rangle = \tfrac{1}{2}(1\cdot i + (-i)\cdot 1) = \tfrac{1}{2}(i - i) = 0$. ✓</p>
+<p><b>Expansion coefficients:</b>
+$$c_a = \langle a\lvert\psi\rangle = \tfrac{1}{\sqrt 2}\!\left(\tfrac{\sqrt 3}{2} + (-i)\tfrac{1}{2}\right) = \tfrac{\sqrt 3 - i}{2\sqrt 2}.$$
+$$c_b = \langle b\lvert\psi\rangle = \tfrac{1}{\sqrt 2}\!\left((-i)\tfrac{\sqrt 3}{2} + 1\cdot \tfrac{1}{2}\right) = \tfrac{1 - i\sqrt 3}{2\sqrt 2}.$$
+<b>Check $\lvert c_a\rvert^2 + \lvert c_b\rvert^2 = 1$:</b> $\tfrac{3+1}{8} + \tfrac{1+3}{8} = \tfrac{4}{8}+\tfrac{4}{8} = 1$. ✓
+$$\therefore\ \lvert\psi\rangle = \tfrac{\sqrt 3 - i}{2\sqrt 2}\lvert a\rangle + \tfrac{1 - i\sqrt 3}{2\sqrt 2}\lvert b\rangle.$$</p>
+</div>
+
+<h2>Section C — Tensor products & entanglement</h2>
+
+<div class="q">
+<span class="label">Problem</span> <span class="qid">C1.</span>
+Consider the 2-qubit state
+$$\lvert\psi\rangle = \tfrac{1}{\sqrt 6}\big(\lvert 00\rangle + \lvert 01\rangle + 2\lvert 10\rangle - \sqrt{\,} \cdot ...\big)$$
+<span class="note">(use this cleaner version):</span>
+$$\lvert\psi\rangle = \tfrac{1}{\sqrt{10}}\big(\lvert 00\rangle + \lvert 01\rangle + 2\lvert 10\rangle + 2\sqrt{2}\,\lvert 11\rangle\big).$$
+<ol>
+  <li>Check normalisation.</li>
+  <li>Apply the 2-qubit separability test $\alpha_{00}\alpha_{11} \stackrel{?}{=} \alpha_{01}\alpha_{10}$. Is it separable or entangled?</li>
+  <li>If separable, write it as $\lvert a\rangle\otimes\lvert b\rangle$.</li>
+</ol>
+</div>
+
+<div class="s">
+<span class="label">Solution</span>
+<p><b>(1)</b> Sum of $\lvert\alpha_{ij}\rvert^2 = \tfrac{1}{10}(1+1+4+8) = \tfrac{14}{10}\ne 1$.</p>
+<p>So the normalisation is wrong; let's fix it. The correct prefactor is $1/\sqrt{14}$:
+$$\lvert\psi\rangle = \tfrac{1}{\sqrt{14}}\big(\lvert 00\rangle + \lvert 01\rangle + 2\lvert 10\rangle + 2\sqrt{2}\,\lvert 11\rangle\big).$$
+Check: $\tfrac{1}{14}(1+1+4+8) = 1$. ✓</p>
+<p><b>(2) Separability test:</b>
+$\alpha_{00}\alpha_{11} = \tfrac{1\cdot 2\sqrt 2}{14} = \tfrac{2\sqrt 2}{14}$. $\alpha_{01}\alpha_{10} = \tfrac{1\cdot 2}{14} = \tfrac{2}{14}$. Not equal $\Rightarrow$ <b>entangled</b>? Let's double-check: $2\sqrt 2 \approx 2.828 \ne 2$, so yes, entangled by the quick test.</p>
+<p><b>Alternative form — check by trying to factor:</b> assume $\lvert\psi\rangle = (a\lvert 0\rangle+b\lvert 1\rangle)\otimes(c\lvert 0\rangle+d\lvert 1\rangle)$. Then $ac:ad:bc:bd = 1:1:2:2\sqrt 2$. From $ac/ad = 1 \Rightarrow c=d$. From $ac/bc = 1/2 \Rightarrow a = b/2$, i.e. $b = 2a$. Then $bd/ad = b/a = 2$, but the ratio in the state is $2\sqrt 2/1 = 2\sqrt 2$. Contradiction $\Rightarrow$ <b>entangled</b>. ✓</p>
+</div>
+
+<div class="q">
+<span class="label">Problem</span> <span class="qid">C2. — Bell state from scratch</span>
+Starting from $\lvert 00\rangle$, apply $H$ on qubit 1, then CNOT (qubit 1 = control, qubit 2 = target). At each step:
+<ol>
+  <li>Write the state as both a ket sum and a column vector.</li>
+  <li>Test separability after each step.</li>
+  <li>For the final state, compute the marginal probability $P(\text{qubit 2} = 0)$ before any measurement of qubit 1.</li>
+</ol>
+</div>
+
+<div class="s">
+<span class="label">Solution</span>
+<p><b>Step 0:</b> $\lvert 00\rangle = (1,0,0,0)^\top$. Trivially separable.</p>
+<p><b>Step 1: $H\otimes I$ on qubit 1.</b>
+$$H\lvert 0\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle+\lvert 1\rangle)\ \Rightarrow\ \tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 10\rangle) = \tfrac{1}{\sqrt 2}(1,0,1,0)^\top.$$
+Test: $\alpha_{00}\alpha_{11} = \tfrac{1}{\sqrt 2}\cdot 0 = 0,\ \alpha_{01}\alpha_{10} = 0\cdot \tfrac{1}{\sqrt 2} = 0$. Equal $\Rightarrow$ separable.</p>
+<p><b>Step 2: CNOT.</b> Acts as $\lvert 00\rangle\to\lvert 00\rangle$, $\lvert 10\rangle\to\lvert 11\rangle$:
+$$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 11\rangle) = \tfrac{1}{\sqrt 2}(1,0,0,1)^\top.$$
+Test: $\alpha_{00}\alpha_{11} = \tfrac{1}{2}$, $\alpha_{01}\alpha_{10} = 0$. Not equal $\Rightarrow$ <b>entangled</b> (Bell state $\lvert\Phi^+\rangle$). ✓</p>
+<p><b>Marginal $P(q_2 = 0)$:</b> sum probabilities of outcomes $\lvert 00\rangle$ and $\lvert 10\rangle$: $\tfrac{1}{2} + 0 = \tfrac{1}{2}$. Each qubit individually looks 50/50; the correlation only shows after joint measurement.</p>
+</div>
+
+<h2>Section D — Unitarity & gates</h2>
+
+<div class="q">
+<span class="label">Problem</span> <span class="qid">D1.</span>
+Show that the rotation gate $R_y(\theta) = \begin{pmatrix}\cos\frac{\theta}{2} & -\sin\frac{\theta}{2}\\ \sin\frac{\theta}{2} & \cos\frac{\theta}{2}\end{pmatrix}$ is unitary, then compute $R_y(\pi/3)\lvert 0\rangle$ and the measurement probabilities in the Z-basis.
+</div>
+
+<div class="s">
+<span class="label">Solution</span>
+<p><b>Unitarity:</b> entries are real, so $R_y^\dagger = R_y^\top$:
+$$R_y^\top R_y = \begin{pmatrix}c & s\\ -s & c\end{pmatrix}\begin{pmatrix}c & -s\\ s & c\end{pmatrix} = \begin{pmatrix}c^2+s^2 & 0\\ 0 & s^2+c^2\end{pmatrix} = I,$$
+where $c = \cos(\theta/2), s=\sin(\theta/2)$.</p>
+<p><b>Action at $\theta = \pi/3$:</b> $c = \cos(\pi/6) = \sqrt 3/2$, $s=\sin(\pi/6)=1/2$.
+$$R_y(\pi/3)\lvert 0\rangle = \tfrac{\sqrt 3}{2}\lvert 0\rangle + \tfrac{1}{2}\lvert 1\rangle.$$
+$P(0) = 3/4,\ P(1) = 1/4$. (Notice angle encoding with $x_i = \pi/3$ gives a biased — not 50/50 — state.)</p>
+</div>
+
+<div class="q">
+<span class="label">Problem</span> <span class="qid">D2.</span>
+Decide if the following matrices are unitary; if not, identify what fails.
+<ol>
+  <li>$M_1 = \frac{1}{\sqrt 2}\begin{pmatrix}1 & i\\ i & 1\end{pmatrix}$</li>
+  <li>$M_2 = \begin{pmatrix}\cos\alpha & -\sin\alpha\\ \sin\alpha & 2\cos\alpha\end{pmatrix}$</li>
+  <li>$M_3 = \frac{1}{2}\begin{pmatrix}1+i & 1-i\\ 1-i & 1+i\end{pmatrix}$</li>
+</ol>
+</div>
+
+<div class="s">
+<span class="label">Solution</span>
+<p><b>$M_1$:</b> $M_1^\dagger = \tfrac{1}{\sqrt 2}\!\begin{pmatrix}1 & -i\\ -i & 1\end{pmatrix}$.
+$$M_1^\dagger M_1 = \tfrac{1}{2}\!\begin{pmatrix}1\cdot 1 + (-i)(i) & 1\cdot i + (-i)\cdot 1\\ \cdots & \cdots\end{pmatrix} = \tfrac{1}{2}\!\begin{pmatrix}2 & 0\\ 0 & 2\end{pmatrix} = I.$$
+<b>Unitary.</b> (Up to phase, this is $\sqrt{X}$.)</p>
+<p><b>$M_2$:</b> Column 2 is $(-\sin\alpha, 2\cos\alpha)^\top$, norm $= \sin^2\alpha + 4\cos^2\alpha = 1 + 3\cos^2\alpha \ne 1$ in general. <b>Not unitary</b> — column norm $\ne 1$.</p>
+<p><b>$M_3$:</b>
+$M_3^\dagger = \tfrac{1}{2}\!\begin{pmatrix}1-i & 1+i\\ 1+i & 1-i\end{pmatrix}$.
+$(1,1)$ entry of $M_3^\dagger M_3$: $\tfrac{1}{4}\big[(1-i)(1+i) + (1+i)(1-i)\big] = \tfrac{1}{4}(2+2) = 1$.
+$(1,2)$ entry: $\tfrac{1}{4}\big[(1-i)(1-i) + (1+i)(1+i)\big] = \tfrac{1}{4}\big[(-2i) + (2i)\big] = 0$.
+By symmetry $M_3^\dagger M_3 = I$. <b>Unitary.</b></p>
+</div>
+
+<div class="q">
+<span class="label">Problem</span> <span class="qid">D3.</span>
+Show that $T^2 = S$ and $S^2 = Z$ where $T = \mathrm{diag}(1, e^{i\pi/4})$, $S = \mathrm{diag}(1, i)$, $Z = \mathrm{diag}(1, -1)$. Use these to compute the state after applying $T^3$ to $\lvert+\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle+\lvert 1\rangle)$, and find $P(+)$ on the result.
+</div>
+
+<div class="s">
+<span class="label">Solution</span>
+<p>$T^2 = \mathrm{diag}(1, e^{i\pi/2}) = \mathrm{diag}(1, i) = S$. $S^2 = \mathrm{diag}(1, i^2) = \mathrm{diag}(1, -1) = Z$. ✓</p>
+<p>$T^3 = \mathrm{diag}(1, e^{i3\pi/4})$. Applied to $\lvert +\rangle$:
+$$T^3\lvert+\rangle = \tfrac{1}{\sqrt 2}\!\left(\lvert 0\rangle + e^{i3\pi/4}\lvert 1\rangle\right).$$
+Using A2's result with $\phi = 3\pi/4$:
+$$P(+) = \cos^2(3\pi/8) \approx 0.146.$$
+So $P(-) \approx 0.854$ — a $T^3$ phase rotates $\lvert+\rangle$ almost all the way to $\lvert-\rangle$.</p>
+</div>
+
+<h2>Section E — Multi-gate circuits</h2>
+
+<div class="q">
+<span class="label">Problem</span> <span class="qid">E1.</span>
+A single-qubit circuit applies $X$, then $H$, then $Z$ to $\lvert 0\rangle$:
+$$\lvert 0\rangle \xrightarrow{X} \cdot \xrightarrow{H} \cdot \xrightarrow{Z} \lvert\psi_\text{out}\rangle.$$
+<ol>
+  <li>Find $\lvert\psi_\text{out}\rangle$ after each gate.</li>
+  <li>Compute $P(0)$ and $P(1)$ at the end.</li>
+  <li>Repeat in reverse order ($Z$ then $H$ then $X$). Is the final state the same? Justify.</li>
+</ol>
+</div>
+
+<div class="s">
+<span class="label">Solution</span>
+<p><b>Order: X, H, Z</b>
+<br>$X\lvert 0\rangle = \lvert 1\rangle$.
+<br>$H\lvert 1\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle - \lvert 1\rangle) = \lvert-\rangle$.
+<br>$Z\lvert-\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle + \lvert 1\rangle) = \lvert+\rangle$ (since $Z$ flips the sign of $\lvert 1\rangle$).
+<br>$\therefore \lvert\psi_\text{out}\rangle = \lvert+\rangle$, $P(0) = P(1) = 1/2$.</p>
+<p><b>Order: Z, H, X</b>
+<br>$Z\lvert 0\rangle = \lvert 0\rangle$.
+<br>$H\lvert 0\rangle = \lvert+\rangle$.
+<br>$X\lvert +\rangle = \tfrac{1}{\sqrt 2}(\lvert 1\rangle + \lvert 0\rangle) = \lvert+\rangle$.
+<br>Same final state $\lvert+\rangle$ here, but only because of the specific starting state. In general, $XHZ \ne ZHX$ as operators — gates are non-commutative; the equality of the outputs above is a coincidence on $\lvert 0\rangle$, not a general identity.</p>
+</div>
+
+<div class="q">
+<span class="label">Problem</span> <span class="qid">E2.</span>
+Apply CNOT (q1 control, q2 target) to the state $(H\otimes H)\lvert 00\rangle$. Identify the resulting state. Is it entangled?
+</div>
+
+<div class="s">
+<span class="label">Solution</span>
+<p>$(H\otimes H)\lvert 00\rangle = \tfrac{1}{2}(\lvert 00\rangle+\lvert 01\rangle+\lvert 10\rangle+\lvert 11\rangle)$.</p>
+<p>Apply CNOT: $\lvert 00\rangle\to\lvert 00\rangle,\ \lvert 01\rangle\to\lvert 01\rangle,\ \lvert 10\rangle\to\lvert 11\rangle,\ \lvert 11\rangle\to\lvert 10\rangle$:
+$$\tfrac{1}{2}(\lvert 00\rangle + \lvert 01\rangle + \lvert 11\rangle + \lvert 10\rangle) = \tfrac{1}{2}(\lvert 00\rangle+\lvert 01\rangle+\lvert 10\rangle+\lvert 11\rangle).$$
+<b>Same state.</b> Quick test: $\alpha_{00}\alpha_{11} = 1/4 = \alpha_{01}\alpha_{10}$ $\Rightarrow$ <b>separable</b>: $\lvert+\rangle\otimes\lvert+\rangle$. CNOT on a uniform superposition does <em>not</em> create entanglement; it's a fixed point.</p>
+</div>
+
+<h2>Section F — Data encoding</h2>
+
+<div class="q">
+<span class="label">Problem</span> <span class="qid">F1. — Amplitude encoding</span>
+Amplitude-encode $x = (1, 2, 2, 4)$ into a 2-qubit state. Then compute the quantum kernel $K(x, x') = \lvert\langle\psi(x)\lvert\psi(x')\rangle\rvert^2$ between this and the amplitude encoding of $x' = (4, 2, 2, 1)$.
+</div>
+
+<div class="s">
+<span class="label">Solution</span>
+<p>$\lVert x\rVert^2 = 1 + 4 + 4 + 16 = 25$, so $\lVert x\rVert = 5$. Normalised: $(0.2, 0.4, 0.4, 0.8)$.
+$$\lvert\psi(x)\rangle = 0.2\lvert 00\rangle + 0.4\lvert 01\rangle + 0.4\lvert 10\rangle + 0.8\lvert 11\rangle.$$
+By symmetry $\lVert x'\rVert = 5$, $\lvert\psi(x')\rangle = 0.8\lvert 00\rangle + 0.4\lvert 01\rangle + 0.4\lvert 10\rangle + 0.2\lvert 11\rangle$.</p>
+<p>Inner product (real entries, no conjugation needed):
+$$\langle\psi(x)\lvert\psi(x')\rangle = 0.2\cdot 0.8 + 0.4\cdot 0.4 + 0.4\cdot 0.4 + 0.8\cdot 0.2 = 0.16+0.16+0.16+0.16 = 0.64.$$
+$$K(x,x') = 0.64^2 = 0.4096.$$
+For comparison, the classical cosine similarity is also $0.64$ — they agree because amplitude encoding of real, unit-norm vectors <em>is</em> the cosine similarity, and the quantum kernel is its square (from the $\lvert\cdot\rvert^2$).</p>
+</div>
+
+<div class="q">
+<span class="label">Problem</span> <span class="qid">F2. — Angle encoding</span>
+Two features $x = (\pi/2, \pi/3)$ are angle-encoded as $\lvert\psi(x)\rangle = R_y(\pi/2)\lvert 0\rangle \otimes R_y(\pi/3)\lvert 0\rangle$.
+<ol>
+  <li>Write $\lvert\psi(x)\rangle$ as a column vector in the $\lvert 00\rangle,\lvert 01\rangle,\lvert 10\rangle,\lvert 11\rangle$ basis.</li>
+  <li>Compute all four measurement probabilities.</li>
+  <li>Compute the quantum kernel with a second point $x' = (0, \pi)$.</li>
+</ol>
+</div>
+
+<div class="s">
+<span class="label">Solution</span>
+<p><b>(1)</b> $R_y(\pi/2)\lvert 0\rangle = \cos(\pi/4)\lvert 0\rangle + \sin(\pi/4)\lvert 1\rangle = \tfrac{1}{\sqrt 2}(1,1)^\top$.
+$R_y(\pi/3)\lvert 0\rangle = \cos(\pi/6)\lvert 0\rangle + \sin(\pi/6)\lvert 1\rangle = (\sqrt 3/2, 1/2)^\top$.
+Tensor:
+$$\lvert\psi(x)\rangle = \tfrac{1}{\sqrt 2}\!\begin{pmatrix}\sqrt 3/2\\ 1/2\\ \sqrt 3/2\\ 1/2\end{pmatrix} = \begin{pmatrix}\sqrt 3/(2\sqrt 2)\\ 1/(2\sqrt 2)\\ \sqrt 3/(2\sqrt 2)\\ 1/(2\sqrt 2)\end{pmatrix}.$$</p>
+<p><b>(2)</b> Probabilities: each amplitude squared.
+$P(00) = P(10) = \tfrac{3}{8} = 0.375$; $P(01) = P(11) = \tfrac{1}{8} = 0.125$. Sum $= 1$. ✓</p>
+<p><b>(3)</b> $x' = (0, \pi)$: $R_y(0)\lvert 0\rangle = \lvert 0\rangle$, $R_y(\pi)\lvert 0\rangle = \cos(\pi/2)\lvert 0\rangle + \sin(\pi/2)\lvert 1\rangle = \lvert 1\rangle$. So $\lvert\psi(x')\rangle = \lvert 01\rangle = (0,1,0,0)^\top$.</p>
+<p>Inner product: pick out the $\lvert 01\rangle$ amplitude of $\lvert\psi(x)\rangle$: $\langle\psi(x')\lvert\psi(x)\rangle = 1/(2\sqrt 2)$.
+$$K(x, x') = \lvert 1/(2\sqrt 2)\rvert^2 = 1/8 = 0.125.$$
+Small kernel — the two encoded points are far apart on the joint Bloch geometry.</p>
+</div>
+
+<h2>Section G — Toy classifier end-to-end</h2>
+
+<div class="q">
+<span class="label">Problem</span> <span class="qid">G1.</span>
+Apply the four-step toy quantum classifier (Module 1) to:
+$$x^{(1)} = (3, 4),\ y^{(1)}=1;\quad x^{(2)} = (0, 5),\ y^{(2)}=0;\quad x = (4, 3).$$
+<ol>
+  <li>Step A — normalise.</li>
+  <li>Step B — write the amplitude vector $\alpha$.</li>
+  <li>Step C — apply Hadamard interference; write the sum-branch amplitudes.</li>
+  <li>Step D — compute label probabilities $p(y=0)$ and $p(y=1)$ and predict.</li>
+  <li>Cross-check against the classical squared-distance classifier.</li>
+</ol>
+</div>
+
+<div class="s">
+<span class="label">Solution</span>
+<p><b>Step A — Normalise:</b>
+$\lVert x^{(1)}\rVert = 5 \Rightarrow x^{(1)} = (0.6, 0.8)$.
+$\lVert x^{(2)}\rVert = 5 \Rightarrow x^{(2)} = (0, 1)$.
+$\lVert x\rVert = 5 \Rightarrow x = (0.8, 0.6)$.</p>
+<p><b>Step B — Amplitude vector $\alpha$</b> (first 4 entries = training data, last 4 = query duplicated, prefactor $1/\sqrt 4 = 1/2$):
+$$\alpha = \tfrac{1}{2}(0.6, 0.8,\ 0, 1,\ 0.8, 0.6,\ 0.8, 0.6)^\top.$$</p>
+<p><b>Step C — Hadamard on the control qubit</b> sums and differences each pair $(x^{(i)}, x)$ block:
+<table>
+<tr><th>Branch</th><th>Pair $(x^{(1)}, x)$</th><th>Pair $(x^{(2)}, x)$</th></tr>
+<tr><td>Sum (kept after post-selection)</td><td>$\tfrac{1}{\sqrt 8}(0.6+0.8, 0.8+0.6) = \tfrac{1}{\sqrt 8}(1.4, 1.4)$</td><td>$\tfrac{1}{\sqrt 8}(0+0.8, 1+0.6) = \tfrac{1}{\sqrt 8}(0.8, 1.6)$</td></tr>
+<tr><td>Diff (discarded)</td><td>$\tfrac{1}{\sqrt 8}(-0.2, 0.2)$</td><td>$\tfrac{1}{\sqrt 8}(-0.8, 0.4)$</td></tr>
+</table>
+</p>
+<p><b>Step D — Probabilities of the label qubit</b> (squared-sum amplitudes, normalised):
+$$\text{Label 1 (uses } x^{(1)}\text{):}\quad \tfrac{1.4^2 + 1.4^2}{8} = \tfrac{3.92}{8} = 0.49.$$
+$$\text{Label 0 (uses } x^{(2)}\text{):}\quad \tfrac{0.8^2 + 1.6^2}{8} = \tfrac{3.20}{8} = 0.40.$$
+After post-selection these are re-normalised:
+$$p(1) = \tfrac{0.49}{0.49+0.40} \approx 0.551,\quad p(0) = \tfrac{0.40}{0.89} \approx 0.449.$$
+<b>Predict $\hat y = 1$.</b></p>
+<p><b>Classical cross-check</b> (unit-norm vectors):
+$\lVert x - x^{(1)}\rVert^2 = (0.8-0.6)^2 + (0.6-0.8)^2 = 0.08$.
+$\lVert x - x^{(2)}\rVert^2 = (0.8-0)^2 + (0.6-1)^2 = 0.64 + 0.16 = 0.80$.
+With $c = 0.80$: $\lambda_1 = 1 - 0.08/0.80 = 0.9$, $\lambda_2 = 1 - 0.80/0.80 = 0$. So $\hat y = \tfrac{0.9\cdot 1 + 0\cdot 0}{0.9} = 1$. Both classifiers agree: <b>label 1</b>.</p>
+</div>
+
+<hr>
+<p class="note">Tip: when you get stuck, the answer usually comes from one of three identities — (i) $\sum\lvert\alpha_i\rvert^2 = 1$, (ii) $U^\dagger U = I$, or (iii) $\lvert\langle\phi\lvert\psi\rangle\rvert^2 = $ overlap probability. Almost every QML calculation reduces to applying one of these consistently.</p>
+
+</body>
+</html>

@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quantum Machine Learning — Beginner-Friendly Detailed Notes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{
+  --bg:#fafaf7; --fg:#1f2328; --muted:#57606a; --accent:#5b3fbf; --accent2:#0e7c66;
+  --card:#fff; --border:#e1e4e8; --code-bg:#f3f1ec; --tbl-head:#efeae0;
+  --intuit:#fff5d6; --intuit-br:#e0c060;
+  --warn:#ffe1e1; --warn-br:#d97a7a;
+  --analogy:#e2efff; --analogy-br:#5a96d0;
+  --example:#eafbf2; --example-br:#3eb37c;
+  --recap:#f1ecff; --recap-br:#9e7ad6;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15171a; --fg:#e6e8eb; --muted:#9aa3ad; --accent:#b39bff; --accent2:#5fd3b1;
+         --card:#1d2024; --border:#2b2f36; --code-bg:#22262c; --tbl-head:#22262c;
+         --intuit:#3a3220; --intuit-br:#a18638;
+         --warn:#3a2424; --warn-br:#c46a6a;
+         --analogy:#1f2e3f; --analogy-br:#4a86c4;
+         --example:#1d2e26; --example-br:#3eb37c;
+         --recap:#27213a; --recap-br:#9b80d0;}
+}
+html,body{ background:var(--bg); color:var(--fg);}
+body{
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height:1.7; max-width:920px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem;
+}
+h1,h2,h3,h4{ line-height:1.25; letter-spacing:-0.01em;}
+h1{ font-size:2.2rem; border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin-top:0;}
+h2{ font-size:1.6rem; margin-top:2.8rem; color:var(--accent); border-bottom:1px solid var(--border); padding-bottom:.3rem;}
+h3{ font-size:1.22rem; margin-top:1.9rem; color:var(--accent2);}
+h4{ font-size:1.05rem; margin-top:1.3rem;}
+p,li{ font-size:1.02rem;}
+a{ color:var(--accent);} a:hover{ text-decoration:underline;}
+code{ background:var(--code-bg); padding:.1em .35em; border-radius:4px; font-size:.92em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}
+pre{ background:var(--code-bg); padding:1rem; border-radius:8px; overflow:auto; border:1px solid var(--border);}
+pre code{ background:transparent; padding:0;}
+table{ border-collapse:collapse; width:100%; margin:1rem 0; font-size:.96rem;
+  background:var(--card); border:1px solid var(--border); border-radius:8px; overflow:hidden;}
+th,td{ padding:.55rem .8rem; border-bottom:1px solid var(--border); text-align:left; vertical-align:top;}
+th{ background:var(--tbl-head); font-weight:600;}
+tr:last-child td{ border-bottom:none;}
+hr{ border:none; border-top:1px solid var(--border); margin:2.5rem 0;}
+ul,ol{ padding-left:1.4rem;}
+li{ margin:.25rem 0;}
+.box{ border-left:6px solid; border-radius:8px; padding:.9rem 1.1rem; margin:1rem 0;}
+.box .ttl{ display:block; font-weight:700; font-size:.85rem; letter-spacing:.06em; text-transform:uppercase; margin-bottom:.3rem;}
+.intuit{ background:var(--intuit); border-color:var(--intuit-br);}
+.warn{ background:var(--warn); border-color:var(--warn-br);}
+.analogy{ background:var(--analogy); border-color:var(--analogy-br);}
+.example{ background:var(--example); border-color:var(--example-br);}
+.recap{ background:var(--recap); border-color:var(--recap-br);}
+.toc{ background:var(--card); border:1px solid var(--border); border-radius:8px; padding:1rem 1.2rem;}
+.toc ol{ margin:0; padding-left:1.3rem;}
+.toc li{ margin:.15rem 0;}
+mjx-container[display="true"]{ overflow-x:auto; overflow-y:hidden;}
+.note{ color:var(--muted); font-size:.95rem;}
+</style>
+</head>
+<body>
+
+<h1>Quantum Machine Learning — Beginner-Friendly Detailed Notes</h1>
+<p class="note">Course: BITS Pilani QML by Prof. Neha Vinayak · Modules 1–5 · Written so anyone with basic linear algebra can follow.</p>
+
+<div class="toc">
+  <b>Contents</b>
+  <ol>
+    <li><a href="#big">The Big Picture (start here)</a></li>
+    <li><a href="#m1">Module 1 — Why QML? + Toy Classifier</a></li>
+    <li><a href="#m2">Module 2 — From ML to QML</a></li>
+    <li><a href="#m3">Module 3 — Math Foundations</a></li>
+    <li><a href="#m4">Module 4 — Qubits, Gates, Circuits</a></li>
+    <li><a href="#m5">Module 5 — Data Encoding</a></li>
+    <li><a href="#cheat">Master Formula Sheet</a></li>
+    <li><a href="#mental">Mental Models You Must Keep</a></li>
+  </ol>
+</div>
+
+<h2 id="big">0. The Big Picture (start here)</h2>
+
+<div class="box analogy">
+<span class="ttl">Analogy first</span>
+Imagine ML as a <b>kitchen</b>. The chef (algorithm) takes ingredients (data), follows a recipe (model), tastes a dish, compares it to the target taste (loss), and adjusts. <b>QML changes only the kitchen tools</b> — it does not change the goal, the recipe template, or the tasting step. The chef now uses quantum-style tools (qubits, gates) that can mix flavours in ways classical pots can't.
+</div>
+
+<p>Classical machine learning has four steps:</p>
+<ol>
+  <li><b>Data</b>: examples like <code>(image, label)</code>.</li>
+  <li><b>Model</b>: a function $f(x; \theta)$ with tunable knobs $\theta$.</li>
+  <li><b>Loss</b>: a number measuring how wrong the model is.</li>
+  <li><b>Optimisation</b>: tweak $\theta$ to reduce the loss.</li>
+</ol>
+
+<p>Quantum machine learning <b>keeps all four steps</b>. It only changes two things:</p>
+<ul>
+  <li>The <b>model</b> becomes a quantum circuit $U(\theta)$ (a sequence of quantum operations with tunable angles).</li>
+  <li>The <b>data</b> must first be <b>encoded</b> into a quantum state $\lvert\psi(x)\rangle$ before the circuit can act on it.</li>
+</ul>
+
+<div class="box intuit">
+<span class="ttl">Key intuition</span>
+QML is <b>still ML</b>. Only the "math language" of the model changes. The loop of train → measure error → update is identical.
+</div>
+
+<table>
+<tr><th>Idea</th><th>Classical ML</th><th>Quantum ML</th></tr>
+<tr><td>Data point</td><td>vector $x \in \mathbb{R}^n$ (a list of numbers)</td><td>quantum state $\lvert\psi\rangle \in \mathbb{C}^n$ (a list of complex amplitudes)</td></tr>
+<tr><td>Model</td><td>function $f(x; \theta)$</td><td>parameterised circuit $U(\theta)$</td></tr>
+<tr><td>Similarity</td><td>dot product $x^\top y$</td><td>overlap $\lvert\langle\psi\lvert\phi\rangle\rvert^2$</td></tr>
+<tr><td>Output</td><td>score / class</td><td>measurement probability</td></tr>
+<tr><td>Loss</td><td>classical number</td><td><b>still a classical number</b></td></tr>
+<tr><td>Training</td><td>gradient descent</td><td>hybrid quantum-classical loop</td></tr>
+</table>
+
+<div class="box recap">
+<span class="ttl">The QML mantra</span>
+Almost every QML algorithm follows: <b>encode → transform with unitary gates → interfere → measure</b>.
+</div>
+
+<hr>
+
+<h2 id="m1">1. Module 1 — Why QML? + Toy Classifier</h2>
+
+<h3>1.1 What is "quantum" actually doing here?</h3>
+
+<div class="box analogy">
+<span class="ttl">Coin vs spinning coin</span>
+A <b>classical bit</b> is a coin lying flat: heads (0) or tails (1).
+A <b>qubit</b> is a coin <b>spinning in the air</b>. Until you catch it (measure), it's in a mix of heads and tails. The numbers that describe the mix can be <b>complex</b>, which lets the qubit do tricks classical coins can't (like <i>interference</i>: two spinning coins can either reinforce or cancel each other).
+</div>
+
+<p>Three ideas to internalise:</p>
+<ul>
+  <li><b>Superposition</b> — a qubit can be "0 and 1 with some weights at the same time", until measured.</li>
+  <li><b>Interference</b> — those weights can add up or cancel out (like waves), shaping which outcome is more likely.</li>
+  <li><b>Measurement</b> — looking at a qubit forces it to "pick" a value (0 or 1), randomly, with probabilities determined by the weights.</li>
+</ul>
+
+<h3>1.2 Three closely related fields</h3>
+<ul>
+  <li><b>Quantum mechanics</b>: physics of very small things (atoms, photons).</li>
+  <li><b>Quantum computation</b>: using quantum mechanics to process information.</li>
+  <li><b>Quantum machine learning</b>: using quantum computation to do ML tasks.</li>
+</ul>
+
+<h3>1.3 Who's building this stuff (so you know it's real)</h3>
+<ul>
+  <li><b>Hardware</b>: IBM, Google, Rigetti (superconducting qubits — tiny circuits cooled near absolute zero); IonQ, Honeywell (trapped ions — single atoms held by lasers); Microsoft (topological); D-Wave (annealing — a different style).</li>
+  <li><b>Software</b>: Qiskit (IBM), Cirq (Google), PennyLane (Xanadu), TensorFlow Quantum, Azure Quantum.</li>
+  <li><b>India</b>: National Quantum Mission, ₹6003.65 cr budget, 2023–2031, targeting 50–1000 qubit systems.</li>
+</ul>
+
+<h3>1.4 Why bother? Where classical ML hurts</h3>
+<p>Three places classical ML gets slow or stuck:</p>
+<ol>
+  <li><b>High-dimensional feature spaces</b> — when you want to look at data in a huge transformed space (e.g. polynomial features blowing up).</li>
+  <li><b>Pairwise similarity computations</b> — algorithms like nearest neighbours or kernels need <i>every</i> pair of points compared; that's expensive.</li>
+  <li><b>Sampling from complex probability distributions</b> — generative models, Bayesian inference.</li>
+</ol>
+<p>Quantum systems <i>natively</i> live in huge complex vector spaces, so maybe they handle these jobs more naturally. The keyword is <b>maybe</b> — research is still figuring out which problems actually benefit.</p>
+
+<h3>1.5 What QML could be used for</h3>
+<p>Finance (fraud, credit risk), cybersecurity (anomaly detection), healthcare (medical images), drug discovery (molecule design), materials science, logistics. The pattern: tasks involving high-dim representations or hard-to-sample distributions.</p>
+
+<div class="box warn">
+<span class="ttl">Honest caveat</span>
+Today's quantum hardware is "NISQ" — Noisy, Intermediate-Scale Quantum. ~100–1000 qubits, noisy, error-prone. No-one has yet demonstrated a real, useful, end-to-end ML problem where quantum clearly beats classical. We're laying foundations.
+</div>
+
+<h3>1.6 A short history</h3>
+<p>1981–94: Feynman, Deutsch, Shor, Grover lay foundations. → 2014: quantum SVM proposed (Rebentrost et al.). → 2016: QML formalised as a field (Biamonte et al.). → 2018: quantum kernel methods (Havlíček, in <i>Nature</i>). → 2019: Google's "quantum supremacy" demo. → 2020+: variational quantum circuits + hybrid models. → 2023+: focus on NISQ-aware models and error mitigation.</p>
+
+<h3>1.7 The qubit, mathematically</h3>
+
+<p>A classical bit is just $0$ or $1$. A qubit is written as:</p>
+
+$$\lvert\psi\rangle = \alpha\lvert 0\rangle + \beta\lvert 1\rangle$$
+
+<p>This is <b>just a 2-D column vector</b> written in fancy notation:</p>
+
+$$\lvert\psi\rangle = \begin{pmatrix}\alpha\\ \beta\end{pmatrix},\qquad \lvert 0\rangle = \begin{pmatrix}1\\ 0\end{pmatrix},\quad \lvert 1\rangle = \begin{pmatrix}0\\ 1\end{pmatrix}.$$
+
+<p>Here:</p>
+<ul>
+  <li>$\alpha$ and $\beta$ are <b>complex numbers</b> called <b>amplitudes</b>.</li>
+  <li>$\lvert\alpha\rvert^2$ = probability of measuring 0.</li>
+  <li>$\lvert\beta\rvert^2$ = probability of measuring 1.</li>
+  <li>Must have $\lvert\alpha\rvert^2 + \lvert\beta\rvert^2 = 1$ (total probability = 100%). This is the <b>normalisation</b> constraint.</li>
+</ul>
+
+<div class="box example">
+<span class="ttl">Concrete example</span>
+$\lvert\psi\rangle = \tfrac{1}{\sqrt 2}\lvert 0\rangle + \tfrac{1}{\sqrt 2}\lvert 1\rangle$.
+Check: $\lvert 1/\sqrt 2\rvert^2 + \lvert 1/\sqrt 2\rvert^2 = 1/2 + 1/2 = 1$. ✓
+Measure it: 50% chance of seeing 0, 50% chance of seeing 1.
+</div>
+
+<h3>1.8 The Bloch sphere — picture of a qubit</h3>
+
+<p>Any single-qubit state can be drawn as a point on the surface of a sphere of radius 1, called the <b>Bloch sphere</b>:</p>
+
+$$\lvert\psi\rangle = \cos(\theta/2)\lvert 0\rangle + e^{i\phi}\sin(\theta/2)\lvert 1\rangle$$
+
+<ul>
+  <li>$\theta$ = "how much of 0 vs how much of 1" (latitude — north pole is $\lvert 0\rangle$, south pole is $\lvert 1\rangle$).</li>
+  <li>$\phi$ = "phase angle" (longitude — points around the equator).</li>
+</ul>
+
+<div class="box intuit">
+<span class="ttl">What is "phase" intuitively?</span>
+Phase is like the timing of a wave. Two waves with the same height (amplitude) but different timings (phases) interfere differently when you add them. Classical bits have no phase. Qubits do, and <b>that's where quantum power comes from</b>.
+</div>
+
+<h3>1.9 The toy example — predict survival on the Titanic</h3>
+
+<p>A tiny made-up dataset with 2 features (price, cabin number, both scaled to [0,1]) and labels = survived (1) or not (0). Two known passengers, one unknown:</p>
+
+<table>
+<tr><th>Passenger</th><th>Price</th><th>Cabin</th><th>Survival</th></tr>
+<tr><td>1</td><td>0.85</td><td>0.36</td><td>1</td></tr>
+<tr><td>2</td><td>0.12</td><td>0.84</td><td>0</td></tr>
+<tr><td>3 (query)</td><td>0.78</td><td>0.45</td><td>?</td></tr>
+</table>
+
+<p>Goal: predict whether passenger 3 survives.</p>
+
+<h4>The classical approach — squared-distance classifier</h4>
+
+<p>Idea: passenger 3 is probably similar to whichever known passenger is closest. Use a weighted average where closer passengers get bigger weights:</p>
+
+$$\lambda_m = 1 - \tfrac{1}{c}\lVert x - x_m\rVert^2, \qquad \hat y(x) = \frac{\sum_m \lambda_m y_m}{\sum_m \lambda_m}$$
+
+<p>In English: $\lambda_m$ is large when $x$ and $x_m$ are close, small when far. Then the prediction $\hat y$ is a weighted vote of all training labels. The constant $c$ just scales things so all weights stay between 0 and 1.</p>
+
+<h4>Why this matters for QML — the magic trick</h4>
+
+<p>Expand the squared distance:</p>
+
+$$\lVert x - x_m\rVert^2 = x^\top x + x_m^\top x_m - 2\,x^\top x_m.$$
+
+<p>The hard part — the cross term $x^\top x_m$ — is just an <b>inner product</b>. And inner products are exactly what quantum overlaps compute. So if we can encode our data into qubits, the quantum machine will compute these inner products "for us" via interference.</p>
+
+<div class="box intuit">
+<span class="ttl">Why the toy example was chosen</span>
+It was hand-picked because squared distance reduces to inner products, and inner products are <b>what quantum measurements naturally produce</b>. It's not a magic speedup yet — it's a teaching scaffold that shows the QML pipeline.
+</div>
+
+<h4>The four-step quantum recipe</h4>
+
+<ol>
+  <li><b>Step A — Normalise.</b> Rescale every vector to length 1. Now they all sit on a unit circle (in 2D). Similarity becomes just the angle between them.</li>
+  <li><b>Step B — Encode.</b> Stuff the data values into the amplitudes of a quantum state ("amplitude encoding"). With $n$ qubits you get $2^n$ amplitudes — exponentially many slots for data.</li>
+  <li><b>Step C — Interfere.</b> Apply a Hadamard gate on a special "control" qubit. This is the quantum trick: it pairs up amplitude blocks into sums and differences.</li>
+  <li><b>Step D — Measure (and post-select).</b> Measure the control qubit. If it came out as 0, keep the run (this branch encodes the sums — the useful info). If it came out 1, throw away and repeat. Then measure the label qubit; its probabilities give you the prediction.</li>
+</ol>
+
+<p>Worked numerical result for the Titanic query:</p>
+
+$$p(q_4 = 0) \approx 0.448,\qquad p(q_4 = 1) \approx 0.552$$
+
+<p>The label-1 probability is higher, so passenger 3 is predicted to <b>survive</b>. This matches the classical classifier exactly.</p>
+
+<h3>1.10 Common misconceptions you must drop</h3>
+
+<table>
+<tr><th>Myth</th><th>Reality</th></tr>
+<tr><td>"Quantum is always faster."</td><td>Speedup is conditional on the problem. Many tasks see no advantage.</td></tr>
+<tr><td>"Encoding data is free."</td><td>It is often the <b>hardest</b> and slowest part.</td></tr>
+<tr><td>"One quantum run gives the exact answer."</td><td>Measurement is probabilistic. You need many runs ("shots") to estimate output.</td></tr>
+<tr><td>"This toy example is a real algorithm."</td><td>It's a teaching scaffold. Real algorithms are more complex.</td></tr>
+</table>
+
+<hr>
+
+<h2 id="m2">2. Module 2 — From ML to QML</h2>
+
+<h3>2.1 All ML methods as one formula</h3>
+
+<p>Ignore SVM, neural networks, decision trees, etc. for a moment. <b>All</b> supervised ML is the same thing:</p>
+
+$$\hat y = f(x; \theta)$$
+
+<ul>
+  <li>$x$ — input.</li>
+  <li>$\theta$ — adjustable parameters.</li>
+  <li>$f$ — a function that takes $(x, \theta)$ and produces a prediction.</li>
+</ul>
+
+<p>Training = picking the best $\theta$:</p>
+
+$$\theta^* = \arg\min_\theta \tfrac{1}{n}\sum_{i=1}^n \ell\big(f(x_i;\theta),\ y_i\big)$$
+
+<ul>
+  <li>$\ell$ is the <b>loss</b> function (squared error, cross-entropy, etc.).</li>
+  <li>The average over all $n$ training samples is the <b>empirical risk</b> $\hat R(\theta)$.</li>
+  <li>"Minimise the average loss" is the universal training objective.</li>
+</ul>
+
+<div class="box recap">
+<span class="ttl">The three ingredients of any ML method</span>
+<b>Data</b> $\{(x_i, y_i)\}$ + <b>Model family</b> $\{f_\theta\}$ + <b>Loss</b> $\ell$.
+Pick a model family, define a loss, run optimisation.
+</div>
+
+<h3>2.2 What changes in QML?</h3>
+
+<ul>
+  <li><b>Data</b>: classical data $x$ must be <b>encoded</b> into a quantum state $\lvert\psi(x)\rangle$.</li>
+  <li><b>Model family</b>: instead of $f(x;\theta)$ we have a quantum circuit $U(\theta)$.</li>
+  <li><b>Loss</b>: <b>same as classical</b>. Always computed on a classical computer.</li>
+  <li><b>Optimisation</b>: still gradient-based, but gradients must be estimated from quantum measurements.</li>
+</ul>
+
+<h3>2.3 Generalisation, overfitting — same as classical</h3>
+
+<p>Two errors that matter:</p>
+<ul>
+  <li><b>Training loss</b>: how wrong on data we've seen.</li>
+  <li><b>Test loss</b>: how wrong on new, unseen data.</li>
+</ul>
+<p><b>Generalisation gap</b> = test loss − train loss. Low training error does <i>not</i> guarantee good test performance — your model may have memorised noise (overfit).</p>
+
+<div class="box warn">
+<span class="ttl">QML twist on generalisation</span>
+Quantum measurements introduce <b>shot noise</b> (you don't get one exact answer; you get samples). Hardware adds extra noise. Both affect how reliably the model can learn and generalise.
+</div>
+
+<h3>2.4 Kernel methods — similarity-first ML</h3>
+
+<p>Many real-world datasets aren't linearly separable. Standard fix: transform the data into a higher-dimensional space where it <i>becomes</i> separable.</p>
+
+<div class="box analogy">
+<span class="ttl">Pancake analogy</span>
+Two coloured powders mixed on a flat pancake — you can't draw a straight line to separate them. But if you crumple the pancake into 3D shape, you might separate them with a flat sheet of paper. <b>Feature maps do the crumpling.</b>
+</div>
+
+<p>The feature map is written $\phi(x)$. After the map, you compute inner products $\langle\phi(x), \phi(x')\rangle$ as a similarity measure. But $\phi(x)$ may live in a giant (even infinite) space — you don't want to actually compute it.</p>
+
+<p><b>Kernel trick</b>: define</p>
+$$k(x, x') = \langle\phi(x), \phi(x')\rangle$$
+<p>and compute $k$ directly without ever building $\phi(x)$. Many ML algorithms (SVM, kernel ridge regression) only need $k$, not $\phi$.</p>
+
+<h4>Quantum kernels</h4>
+
+<p>Encode data into a quantum state $\lvert\psi(x)\rangle$. Then the quantum kernel is:</p>
+
+$$k(x, x') = \lvert\langle\psi(x)\lvert\psi(x')\rangle\rvert^2$$
+
+<p>This is the <b>squared overlap</b> of the two quantum states — and it's exactly what a quantum circuit + measurement can estimate. Why exciting? Because quantum systems live in $2^n$-dimensional Hilbert spaces, so you get a "feature map" into a giant space basically for free.</p>
+
+<h3>2.5 Neural networks → Variational Quantum Circuits (VQCs)</h3>
+
+<p>A neural network is a stack of linear transforms (multiply by weight matrix) + nonlinearities (ReLU, sigmoid). It learns hierarchical features: early layers see edges, middle layers see shapes, final layers make decisions.</p>
+
+<p>A <b>variational quantum circuit (VQC)</b> is the quantum analogue:</p>
+<ol>
+  <li>Encode the input into a quantum state.</li>
+  <li>Apply a sequence of quantum gates, some with <b>tunable angle parameters</b> (these are the "weights" of the quantum NN).</li>
+  <li>Measure to get the output (which is a probability distribution).</li>
+</ol>
+
+<div class="box intuit">
+<span class="ttl">Mental shortcut</span>
+Classical NN weights ↔ quantum circuit rotation angles. "Learning" means searching for the best angles.
+</div>
+
+<h3>2.6 Hybrid quantum-classical workflow</h3>
+
+<p>Quantum hardware today can't do everything alone — it can't easily compute gradients, and noise messes with results. So real QML training is <b>hybrid</b>:</p>
+
+<ol>
+  <li>Classical computer prepares input + chooses gate angles $\theta$.</li>
+  <li>Quantum computer runs the circuit many times, measures outputs.</li>
+  <li>Classical computer estimates the loss from those measurements.</li>
+  <li>Classical optimiser updates $\theta$.</li>
+  <li>Loop until happy.</li>
+</ol>
+
+<h3>2.7 Classical vs quantum pipeline side-by-side</h3>
+
+<table>
+<tr><th>Step</th><th>Classical</th><th>Quantum</th></tr>
+<tr><td>1</td><td>Input vector</td><td>Input vector → <b>encoding circuit</b> → quantum state</td></tr>
+<tr><td>2</td><td>Apply model $f(x;\theta)$</td><td>Apply circuit $U(\theta)$</td></tr>
+<tr><td>3</td><td>Read output</td><td><b>Measure</b> → probability distribution</td></tr>
+<tr><td>4</td><td>Compute loss → update $\theta$</td><td>Compute loss (classically) → update $\theta$ (classically)</td></tr>
+</table>
+
+<hr>
+
+<h2 id="m3">3. Module 3 — Mathematical Foundations</h2>
+
+<div class="box recap">
+<span class="ttl">The big takeaway</span>
+Quantum computing is <b>just linear algebra</b> with three twists:
+(1) vectors can be complex-valued,
+(2) states must be <b>normalised</b> (length 1),
+(3) transformations must be <b>unitary</b> (preserve length).
+Everything else you already know.
+</div>
+
+<h3>3.1 Why complex numbers?</h3>
+
+<p>A real number has <b>only one piece of information</b> — its size on a number line. But quantum mechanics needs two pieces:</p>
+<ul>
+  <li><b>Magnitude</b> — how much of this state (gives probability).</li>
+  <li><b>Phase</b> — where in a cycle this state is (controls interference).</li>
+</ul>
+
+<p>A complex number $z = a + ib$ carries both:</p>
+<ul>
+  <li>Magnitude $\lvert z\rvert = \sqrt{a^2 + b^2}$.</li>
+  <li>Phase $\arg(z) = \arctan(b/a)$, or in polar form $z = re^{i\theta}$.</li>
+</ul>
+
+<div class="box analogy">
+<span class="ttl">Clock analogy</span>
+A real number is a position on a straight road. A complex number is a position on a <b>clock face</b> — you have both distance from the centre (magnitude) and time of day (phase).
+</div>
+
+<h4>Refresher on complex numbers</h4>
+<ul>
+  <li>$i^2 = -1$. Multiplying by $i$ rotates 90° counterclockwise in the complex plane.</li>
+  <li>Conjugate: $z^* = a - ib$. Flips the sign of the imaginary part.</li>
+  <li>Magnitude squared: $\lvert z\rvert^2 = z^* z = a^2 + b^2$. Always real and non-negative.</li>
+  <li>Polar form: $z = re^{i\theta}$ where $r = \lvert z\rvert$ and $\theta$ is the phase angle.</li>
+  <li>Euler's formula: $e^{i\theta} = \cos\theta + i\sin\theta$.</li>
+</ul>
+
+<h3>3.2 Bra-ket notation (Dirac notation)</h3>
+
+<div class="box intuit">
+<span class="ttl">Don't be scared by the symbols</span>
+Bra-ket notation is just shorthand for column vectors and their conjugate-transposed row versions. It looks fancy but it's bookkeeping.
+</div>
+
+<h4>Kets — column vectors</h4>
+
+$$\lvert\psi\rangle = \begin{pmatrix}\alpha\\ \beta\end{pmatrix},\quad \lvert 0\rangle = \begin{pmatrix}1\\ 0\end{pmatrix},\quad \lvert 1\rangle = \begin{pmatrix}0\\ 1\end{pmatrix}$$
+
+<p>$\lvert 0\rangle$ and $\lvert 1\rangle$ are called the <b>computational basis</b>. Any qubit is a combination of them.</p>
+
+<h4>Bras — row vectors with complex-conjugated entries</h4>
+
+<p>To make a bra from a ket: <b>transpose, then conjugate every entry</b>. The whole operation is written $\dagger$ (dagger):</p>
+
+$$\lvert\psi\rangle = \begin{pmatrix}\alpha\\ \beta\end{pmatrix} \quad\Rightarrow\quad \langle\psi\rvert = \begin{pmatrix}\alpha^* & \beta^*\end{pmatrix}.$$
+
+<div class="box example">
+<span class="ttl">Worked conjugation</span>
+$\lvert\psi\rangle = \tfrac{1}{\sqrt 2}\!\begin{pmatrix}1\\ i\end{pmatrix}$ gives $\langle\psi\rvert = \tfrac{1}{\sqrt 2}\!\begin{pmatrix}1 & -i\end{pmatrix}$ (because $i^* = -i$).
+</div>
+
+<h4>Why bra needs to be conjugated</h4>
+
+<p>If we didn't conjugate, the "length" of $\lvert\psi\rangle = \begin{pmatrix}1\\ i\end{pmatrix}$ would be $1^2 + i^2 = 1 - 1 = 0$ — a non-zero vector with zero length. Geometry breaks. With conjugation: $1\cdot 1 + (-i)\cdot i = 1 + 1 = 2$. Length $\sqrt 2$. Sensible.</p>
+
+<h4>Two products you can form</h4>
+
+<table>
+<tr><th>Name</th><th>Form</th><th>Result</th><th>What it's for</th></tr>
+<tr><td>Inner product (bra-ket)</td><td>$\langle\phi\lvert\psi\rangle$</td><td>scalar (a number)</td><td>similarity / overlap / probability</td></tr>
+<tr><td>Outer product (ket-bra)</td><td>$\lvert\phi\rangle\langle\psi\rvert$</td><td>matrix (an operator)</td><td>projectors, building gates</td></tr>
+</table>
+
+<div class="box example">
+<span class="ttl">Tiny calculations</span>
+$\langle 0\lvert 1\rangle = \begin{pmatrix}1 & 0\end{pmatrix}\!\begin{pmatrix}0\\ 1\end{pmatrix} = 0$ (orthogonal — perfectly distinguishable).<br>
+$\lvert 0\rangle\langle 1\rvert = \begin{pmatrix}1\\ 0\end{pmatrix}\!\begin{pmatrix}0 & 1\end{pmatrix} = \begin{pmatrix}0 & 1\\ 0 & 0\end{pmatrix}$ (a matrix — flips $\lvert 1\rangle$ to $\lvert 0\rangle$, kills $\lvert 0\rangle$).
+</div>
+
+<h3>3.3 Hilbert space (don't panic — it's just a space of vectors)</h3>
+
+<p>A Hilbert space is a vector space where:</p>
+<ul>
+  <li>vectors can have complex entries,</li>
+  <li>there's an inner product (so we can measure lengths and angles),</li>
+  <li>it satisfies a couple of technical completeness properties (which we don't need to worry about for finite-qubit systems).</li>
+</ul>
+
+<p>For $n$ qubits the Hilbert space has dimension $2^n$. That's the magic: just 50 qubits → space of dimension $2^{50} \approx 10^{15}$.</p>
+
+<h3>3.4 The inner product — defined</h3>
+
+<p>For two complex column vectors $\lvert\phi\rangle, \lvert\psi\rangle$:</p>
+
+$$\langle\phi\lvert\psi\rangle = \sum_i \phi_i^*\, \psi_i$$
+
+<p>That's: <b>conjugate each entry of the first vector, then dot with the second</b>.</p>
+
+<p>Three properties to know:</p>
+<ol>
+  <li><b>Conjugate symmetry</b>: $\langle\phi\lvert\psi\rangle = \langle\psi\lvert\phi\rangle^*$ — swapping the order gives the complex conjugate.</li>
+  <li><b>Linearity in the second slot</b>: $\langle\phi\lvert(\alpha\psi_1 + \beta\psi_2)\rangle = \alpha\langle\phi\lvert\psi_1\rangle + \beta\langle\phi\lvert\psi_2\rangle$.</li>
+  <li><b>Positivity</b>: $\langle\psi\lvert\psi\rangle \ge 0$, and equals 0 only for the zero vector.</li>
+</ol>
+
+<h4>Inner product as similarity</h4>
+
+<table>
+<tr><th>Value of $\lvert\langle\phi\lvert\psi\rangle\rvert^2$</th><th>Interpretation</th></tr>
+<tr><td>1</td><td>identical states</td></tr>
+<tr><td>close to 1</td><td>very similar</td></tr>
+<tr><td>0</td><td>orthogonal — maximally different, perfectly distinguishable</td></tr>
+<tr><td>in between</td><td>partial overlap</td></tr>
+</table>
+
+<h3>3.5 Orthonormal bases (multiple "rulers" for the same space)</h3>
+
+<p>A basis is <b>orthonormal</b> if every pair of basis vectors is:</p>
+<ul>
+  <li><b>orthogonal</b> (inner product = 0), and</li>
+  <li><b>normalised</b> (each one has length 1).</li>
+</ul>
+
+<p>Compactly: $\langle i\lvert j\rangle = \delta_{ij}$ (1 if $i=j$, else 0).</p>
+
+<p>For one qubit, three useful orthonormal bases:</p>
+<ul>
+  <li><b>Z-basis</b>: $\{\lvert 0\rangle, \lvert 1\rangle\}$. The default computational basis.</li>
+  <li><b>X-basis</b> (Hadamard basis): $\lvert\pm\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle \pm \lvert 1\rangle)$.</li>
+  <li><b>Y-basis</b>: $\lvert\pm i\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle \pm i\lvert 1\rangle)$.</li>
+</ul>
+
+<div class="box intuit">
+<span class="ttl">Choosing a basis = choosing what to look at</span>
+The <b>same state</b> looks different in different bases. Measure $\lvert +\rangle$ in the Z-basis → totally random. Measure it in the X-basis → guaranteed to be "+". The basis is a measurement choice; pick the wrong one and you extract no info from a perfectly good state.
+</div>
+
+<h3>3.6 Expanding any state in a basis</h3>
+
+<p>Given an orthonormal basis $\{\lvert e_1\rangle, \dots, \lvert e_n\rangle\}$, any state is:</p>
+
+$$\lvert\psi\rangle = \sum_i \alpha_i \lvert e_i\rangle, \qquad \alpha_i = \langle e_i\lvert\psi\rangle.$$
+
+<p>The probability of measuring outcome $i$ is $\lvert\alpha_i\rvert^2 = \lvert\langle e_i\lvert\psi\rangle\rvert^2$ — <b>this is the rule that connects circuits to ML predictions</b>.</p>
+
+<h3>3.7 Outer product as a projector</h3>
+
+<p>The matrix $\lvert 0\rangle\langle 0\rvert = \begin{pmatrix}1 & 0\\ 0 & 0\end{pmatrix}$ acts on any state $\begin{pmatrix}\alpha\\ \beta\end{pmatrix}$ to give $\begin{pmatrix}\alpha\\ 0\end{pmatrix}$. It "projects" the state onto the $\lvert 0\rangle$ direction, killing the $\lvert 1\rangle$ part.</p>
+
+<h3>3.8 Tensor products — combining qubits</h3>
+
+<p>One qubit lives in a 2-D space. Two qubits do <b>not</b> live in another 2-D space — they live in a 4-D space. The recipe:</p>
+
+$$\lvert a\rangle\otimes\lvert b\rangle = \begin{pmatrix}a_1\\ a_2\end{pmatrix}\otimes\begin{pmatrix}b_1\\ b_2\end{pmatrix} = \begin{pmatrix}a_1 b_1\\ a_1 b_2\\ a_2 b_1\\ a_2 b_2\end{pmatrix}.$$
+
+<p>In words: <b>each entry of the first vector multiplies the entire second vector and stacks the result</b>.</p>
+
+<div class="box example">
+<span class="ttl">Basis states for 2 qubits</span>
+$\lvert 00\rangle = \lvert 0\rangle\otimes\lvert 0\rangle = (1,0,0,0)^\top$
+$\lvert 01\rangle = (0,1,0,0)^\top$
+$\lvert 10\rangle = (0,0,1,0)^\top$
+$\lvert 11\rangle = (0,0,0,1)^\top$
+</div>
+
+<p>$n$ qubits → $2^n$-dimensional space. This <b>exponential growth</b> is one big source of quantum computational power.</p>
+
+<h4>Separable vs entangled</h4>
+
+<p>A 2-qubit state $\lvert\psi\rangle$ is:</p>
+<ul>
+  <li><b>Separable</b> if it can be written as $\lvert a\rangle\otimes\lvert b\rangle$ (each qubit has its own definite state).</li>
+  <li><b>Entangled</b> if it can't.</li>
+</ul>
+
+<p>Quick check for 2-qubit pure states with amplitudes $(\alpha_{00}, \alpha_{01}, \alpha_{10}, \alpha_{11})$:</p>
+
+$$\alpha_{00}\,\alpha_{11} \stackrel{?}{=} \alpha_{01}\,\alpha_{10}$$
+
+<p>Equal → separable. Not equal → entangled.</p>
+
+<div class="box example">
+<span class="ttl">The Bell state</span>
+$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 11\rangle)$. Amplitudes $(1/\sqrt 2, 0, 0, 1/\sqrt 2)$. Test: $\tfrac{1}{2}$ vs $0$ — not equal. <b>Entangled</b>.
+</div>
+
+<div class="box analogy">
+<span class="ttl">Entanglement intuition</span>
+Two entangled qubits are like two coins that are mysteriously linked: each one alone looks random, but they're <b>perfectly correlated</b> — measure one and the other's outcome is locked in instantly. There's no classical "hidden value" stored in advance; the correlation appears at measurement.
+</div>
+
+<h3>3.9 Unitary transformations — the only allowed quantum operations</h3>
+
+<p>A matrix $U$ is <b>unitary</b> if $U^\dagger U = I$ (where $U^\dagger$ is the conjugate transpose). Three things this guarantees:</p>
+<ol>
+  <li><b>Length preserved</b> — if $\lvert\psi\rangle$ was normalised, $U\lvert\psi\rangle$ is too.</li>
+  <li><b>Reversible</b> — $U^{-1} = U^\dagger$ exists, so you can always undo a quantum operation.</li>
+  <li><b>No information lost</b> during evolution.</li>
+</ol>
+
+<div class="box intuit">
+<span class="ttl">Why this is a big restriction</span>
+Classical neural networks use non-reversible operations all the time (ReLU throws away negative values; pooling averages; thresholding rounds off). <b>None of these are allowed as quantum gates.</b> Quantum models must be built only from reversible (unitary) operations until measurement.
+</div>
+
+<h4>Composing gates</h4>
+
+<p>Applying gate $U_1$ then $U_2$ to $\lvert\psi\rangle$ gives $U_2 U_1\lvert\psi\rangle$. <b>The rightmost matrix acts first.</b> Order matters: $U_2 U_1 \ne U_1 U_2$ in general.</p>
+
+<p>Product of unitaries is unitary: $(U_2 U_1)^\dagger (U_2 U_1) = U_1^\dagger U_2^\dagger U_2 U_1 = U_1^\dagger I U_1 = I$.</p>
+
+<h4>Hermitian vs unitary — quick distinction</h4>
+
+<ul>
+  <li><b>Hermitian</b> operators ($H = H^\dagger$) represent <i>quantities you can measure</i>. Their eigenvalues are real.</li>
+  <li><b>Unitary</b> operators describe <i>how the state evolves</i>. They preserve probability.</li>
+  <li>Connection: $U = e^{-iHt}$ (time evolution generated by Hermitian $H$).</li>
+</ul>
+
+<hr>
+
+<h2 id="m4">4. Module 4 — Qubits, Gates, and Circuits</h2>
+
+<h3>4.1 What "computation" means in quantum</h3>
+
+<p>A state $\lvert\psi\rangle$ by itself does nothing. Computation = <b>changing the state</b> by applying a sequence of unitary gates, then measuring at the end to extract a classical answer.</p>
+
+$$\lvert\psi\rangle \to U_1\lvert\psi\rangle \to U_2 U_1\lvert\psi\rangle \to \dots \to \text{measure}$$
+
+<div class="box recap">
+<span class="ttl">Evolution vs measurement</span>
+<b>Evolution</b> (apply gates): deterministic, reversible, no info lost.
+<b>Measurement</b>: probabilistic, irreversible, collapses the state into one basis outcome. Probability of outcome $i$ is $\lvert\langle i\lvert\psi\rangle\rvert^2$.
+</div>
+
+<h3>4.2 Single-qubit gates — the basic toolkit</h3>
+
+<table>
+<tr><th>Gate</th><th>Matrix</th><th>What it does</th><th>Bloch view</th></tr>
+<tr><td>X (Pauli-X)</td><td>$\begin{pmatrix}0&1\\ 1&0\end{pmatrix}$</td><td>flips $\lvert 0\rangle\leftrightarrow\lvert 1\rangle$ (quantum NOT)</td><td>180° rotation around X-axis</td></tr>
+<tr><td>Y (Pauli-Y)</td><td>$\begin{pmatrix}0&-i\\ i&0\end{pmatrix}$</td><td>flips bit and adds phase</td><td>180° around Y</td></tr>
+<tr><td>Z (Pauli-Z)</td><td>$\begin{pmatrix}1&0\\ 0&-1\end{pmatrix}$</td><td>flips sign of $\lvert 1\rangle$ (phase flip — invisible in Z-basis directly!)</td><td>180° around Z</td></tr>
+<tr><td>H (Hadamard)</td><td>$\tfrac{1}{\sqrt 2}\!\begin{pmatrix}1&1\\ 1&-1\end{pmatrix}$</td><td>creates superposition: $\lvert 0\rangle \to \lvert +\rangle$</td><td>flip around X+Z axis</td></tr>
+<tr><td>S</td><td>$\begin{pmatrix}1&0\\ 0&i\end{pmatrix}$</td><td>quarter-turn phase ($S^2 = Z$)</td><td>90° around Z</td></tr>
+<tr><td>T</td><td>$\begin{pmatrix}1&0\\ 0&e^{i\pi/4}\end{pmatrix}$</td><td>eighth-turn phase ($T^2 = S$, $T^4 = Z$)</td><td>45° around Z</td></tr>
+</table>
+
+<div class="box example">
+<span class="ttl">Hadamard makes superposition</span>
+$H\lvert 0\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle + \lvert 1\rangle) = \lvert +\rangle$.
+$H\lvert 1\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle - \lvert 1\rangle) = \lvert -\rangle$.
+This is how every quantum algorithm starts: take a definite state, hit it with H, get a 50/50 superposition.
+</div>
+
+<h4>Rotation gates — continuous control (the "learning knobs")</h4>
+
+$$R_y(\theta) = \begin{pmatrix}\cos(\theta/2) & -\sin(\theta/2)\\ \sin(\theta/2) & \cos(\theta/2)\end{pmatrix}$$
+
+<p>$R_x, R_y, R_z$ rotate the qubit by angle $\theta$ around the X, Y, Z axes. The angle $\theta$ is <b>continuous</b> — and in QML this $\theta$ becomes a <b>learnable parameter</b> (like a neural-network weight).</p>
+
+<h3>4.3 Multi-qubit gates — interaction creates entanglement</h3>
+
+<div class="box warn">
+<span class="ttl">Important rule</span>
+You <b>cannot</b> create entanglement with single-qubit gates alone. Each qubit evolves independently. You need a <b>two-qubit gate</b> that couples them.
+</div>
+
+<h4>The CNOT gate (Controlled-NOT)</h4>
+
+<p>Two qubits: a <b>control</b> and a <b>target</b>. If control = 1, flip the target. If control = 0, do nothing.</p>
+
+<table>
+<tr><th>Input</th><th>Output</th><th>Reason</th></tr>
+<tr><td>$\lvert 00\rangle$</td><td>$\lvert 00\rangle$</td><td>control=0, no flip</td></tr>
+<tr><td>$\lvert 01\rangle$</td><td>$\lvert 01\rangle$</td><td>control=0, no flip</td></tr>
+<tr><td>$\lvert 10\rangle$</td><td>$\lvert 11\rangle$</td><td>control=1, flip target 0→1</td></tr>
+<tr><td>$\lvert 11\rangle$</td><td>$\lvert 10\rangle$</td><td>control=1, flip target 1→0</td></tr>
+</table>
+
+<h3>4.4 Universal gate set</h3>
+
+<div class="box recap">
+<span class="ttl">H + T + CNOT = everything</span>
+With just three gates (Hadamard, T-gate, CNOT) you can build <b>any</b> quantum computation. Like how AND + NOT can build any classical computation.
+</div>
+
+<h3>4.5 Build a Bell state step by step</h3>
+
+<p>Start: $\lvert 00\rangle = (1,0,0,0)^\top$.</p>
+<ol>
+  <li><b>Apply H to qubit 1</b> ($H\otimes I$):
+  $$\lvert 00\rangle \to \tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 10\rangle).$$
+  Still separable: qubit 1 is in $\lvert +\rangle$, qubit 2 is in $\lvert 0\rangle$.</li>
+  <li><b>Apply CNOT</b> (q1 control, q2 target):
+  $$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 10\rangle) \to \tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 11\rangle).$$
+  Now this is the Bell state — <b>entangled</b>. Quick test: $\alpha_{00}\alpha_{11} = 1/2$, $\alpha_{01}\alpha_{10} = 0$. Not equal. ✓</li>
+</ol>
+
+<h3>4.6 Quantum circuits</h3>
+
+<p>A quantum circuit is just a diagram (or a list) describing:</p>
+<ol>
+  <li>How many qubits.</li>
+  <li>What input state they start in (usually all $\lvert 0\rangle$).</li>
+  <li>What gates to apply, in what order.</li>
+  <li>Which qubits to measure at the end.</li>
+</ol>
+
+<p>The output of a circuit is a <b>probability distribution</b> over measurement outcomes, not a single value. Want a confident answer? Run it many times ("shots") and look at the histogram.</p>
+
+<h3>4.7 Bridge to QML — make some gates parametric</h3>
+
+<p>Replace fixed gates with $R_y(\theta_1), R_z(\theta_2), \dots$ where the $\theta$'s are tunable. Now you have a <b>variational quantum circuit (VQC)</b> — the quantum analogue of a neural network. Training = finding the best $\theta$'s. The classical optimiser does the parameter updates; the quantum circuit just runs forward passes.</p>
+
+<hr>
+
+<h2 id="m5">5. Module 5 — Data Encoding (the hardest design choice)</h2>
+
+<div class="box intuit">
+<span class="ttl">Why this matters more than you'd think</span>
+Encoding is <b>not just preprocessing</b>. It <b>defines the kernel</b> — i.e., the geometry of similarity that your model will learn from. Two different encodings of the same data lead to two completely different models. Bad encoding can make any algorithm useless.
+</div>
+
+<h3>5.1 The setup</h3>
+
+<p>Classical data: vectors of numbers, e.g. $x = (x_1, \dots, x_N)$.
+Quantum algorithms: need a <b>quantum state</b> $\lvert\psi(x)\rangle$ as input.
+Constraint: $\sum \lvert a_i\rvert^2 = 1$ (normalisation). Also: limited qubits, and circuit depth costs noise.</p>
+
+<p>Every encoding is just a <b>data-dependent unitary</b>:</p>
+
+$$\lvert\psi(x)\rangle = U(x)\,\lvert 0\dots 0\rangle$$
+
+<h3>5.2 Four encoding strategies (compare on qubits, depth, expressivity)</h3>
+
+<h4>(a) Amplitude encoding — pack data into amplitudes</h4>
+
+$$\lvert\psi(x)\rangle = \sum_{i=0}^{N-1} x_i \lvert i\rangle$$
+
+<p>Take your $N$ data values and use them as the $N$ amplitudes of an $n$-qubit state, where $n = \log_2 N$.</p>
+
+<ul>
+  <li><b>Uses few qubits</b> ($\log_2 N$).</li>
+  <li><b>But state preparation is expensive</b> — building the right circuit can take time proportional to $N$.</li>
+  <li>Requires data to be normalised first ($\sum x_i^2 = 1$).</li>
+</ul>
+
+<div class="box example">
+<span class="ttl">Tiny example</span>
+$x = [1, 1, 1, 1]$. Norm = 2. Normalised: $\tfrac{1}{2}[1, 1, 1, 1]$.
+Encoded: $\tfrac{1}{2}(\lvert 00\rangle + \lvert 01\rangle + \lvert 10\rangle + \lvert 11\rangle)$. Just 2 qubits.
+</div>
+
+<h4>(b) Basis encoding — one bit per qubit</h4>
+
+$$x = (b_1, b_2, \dots, b_n) \to \lvert b_1 b_2 \dots b_n\rangle$$
+
+<ul>
+  <li>Dead simple, no normalisation needed.</li>
+  <li>But needs $N$ qubits for $N$ features (expensive).</li>
+  <li>No superposition, low expressivity, can't easily encode continuous values.</li>
+</ul>
+
+<div class="box example">
+<span class="ttl">Example</span>
+$x = [1, 0, 1]$ → state $\lvert 101\rangle$. That's the basis vector $(0,0,0,0,0,1,0,0)^\top$. Done.
+</div>
+
+<h4>(c) Angle encoding — rotate qubits by the data values</h4>
+
+$$\lvert\psi(x)\rangle = \bigotimes_i R_y(x_i)\lvert 0\rangle$$
+
+<p>Each feature controls a rotation angle on its own qubit.</p>
+
+<ul>
+  <li>Hardware-friendly, shallow circuits (great for NISQ devices).</li>
+  <li>Needs $N$ qubits for $N$ features.</li>
+  <li>Medium expressivity (features don't interact unless you add entangling gates).</li>
+</ul>
+
+<div class="box example">
+<span class="ttl">Example</span>
+$x = [\pi/2]$. $R_y(\pi/2)\lvert 0\rangle = \cos(\pi/4)\lvert 0\rangle + \sin(\pi/4)\lvert 1\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle + \lvert 1\rangle) = \lvert +\rangle$. Equal probabilities.
+</div>
+
+<h4>(d) Hamiltonian / time-evolution encoding</h4>
+
+$$\lvert\psi(x)\rangle = e^{-iH(x)\,t}\lvert 0\rangle$$
+
+<p>Build a Hamiltonian (energy operator) from the data and let the state evolve under it for time $t$. Used in advanced quantum kernels.</p>
+
+<h3>5.3 Comparison table</h3>
+
+<table>
+<tr><th>Encoding</th><th>Qubits</th><th>Circuit depth</th><th>Expressivity</th><th>Best for</th></tr>
+<tr><td>Amplitude</td><td>$\log N$</td><td>High</td><td>High</td><td>Long-term, fault-tolerant hardware</td></tr>
+<tr><td>Basis</td><td>$N$</td><td>Low</td><td>Low</td><td>Binary data, teaching</td></tr>
+<tr><td>Angle</td><td>$N$</td><td>Low</td><td>Medium</td><td>NISQ devices, continuous features</td></tr>
+<tr><td>Hamiltonian</td><td>$N$</td><td>Medium</td><td>High</td><td>Quantum kernels, advanced models</td></tr>
+</table>
+
+<div class="box recap">
+<span class="ttl">There is no universally best encoding</span>
+Choose based on hardware, dataset size, and task. The choice <i>is</i> part of the modelling decision — like choosing kernel type in classical SVM.
+</div>
+
+<hr>
+
+<h2 id="cheat">6. Master Formula Sheet</h2>
+
+<table>
+<tr><th>Concept</th><th>Formula</th></tr>
+<tr><td>Qubit state</td><td>$\lvert\psi\rangle = \alpha\lvert 0\rangle + \beta\lvert 1\rangle$, $\lvert\alpha\rvert^2 + \lvert\beta\rvert^2 = 1$</td></tr>
+<tr><td>Bloch sphere</td><td>$\cos(\theta/2)\lvert 0\rangle + e^{i\phi}\sin(\theta/2)\lvert 1\rangle$</td></tr>
+<tr><td>Inner product</td><td>$\langle\phi\lvert\psi\rangle = \sum_i \phi_i^* \psi_i$</td></tr>
+<tr><td>Conjugate symmetry</td><td>$\langle\phi\lvert\psi\rangle = \langle\psi\lvert\phi\rangle^*$</td></tr>
+<tr><td>Measurement probability</td><td>$P(i) = \lvert\langle i\lvert\psi\rangle\rvert^2$</td></tr>
+<tr><td>Unitary condition</td><td>$U^\dagger U = I$</td></tr>
+<tr><td>Hadamard gate</td><td>$H = \tfrac{1}{\sqrt 2}\begin{pmatrix}1&1\\ 1&-1\end{pmatrix}$</td></tr>
+<tr><td>Pauli-X (NOT)</td><td>$X = \begin{pmatrix}0&1\\ 1&0\end{pmatrix}$</td></tr>
+<tr><td>$R_y(\theta)$</td><td>$\begin{pmatrix}\cos(\theta/2) & -\sin(\theta/2)\\ \sin(\theta/2) & \cos(\theta/2)\end{pmatrix}$</td></tr>
+<tr><td>Bell state</td><td>$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 11\rangle)$</td></tr>
+<tr><td>Quantum kernel</td><td>$K(x, x') = \lvert\langle\psi(x)\lvert\psi(x')\rangle\rvert^2$</td></tr>
+<tr><td>Squared-distance classifier</td><td>$\hat y(x) = \dfrac{\sum_m \lambda_m y_m}{\sum_m \lambda_m},\ \lambda_m = 1 - \tfrac{1}{c}\lVert x-x_m\rVert^2$</td></tr>
+<tr><td>2-qubit separability test</td><td>$\alpha_{00}\alpha_{11} \stackrel{?}{=} \alpha_{01}\alpha_{10}$</td></tr>
+<tr><td>Encoding (unified)</td><td>$\lvert\psi(x)\rangle = U(x)\lvert 0\dots 0\rangle$</td></tr>
+</table>
+
+<h2 id="mental">7. Mental Models You Must Keep</h2>
+
+<ol>
+  <li><b>QML is still ML.</b> Loss, generalisation, training loop — all the same. Only model and data representation change.</li>
+  <li><b>Three constraints, no exceptions:</b> complex amplitudes (for phase), normalisation (for probabilities), unitarity (for reversibility).</li>
+  <li><b>The QML recipe is almost always:</b> encode → unitary circuit → measure → interpret as probability.</li>
+  <li><b>Three universal building blocks:</b> H (superposition), T (phase), CNOT (entanglement).</li>
+  <li><b>Measurement gives probabilities, not exact answers.</b> Always run many shots.</li>
+  <li><b>VQCs are the workhorse of near-term QML.</b> Hybrid loops (quantum forward, classical update) are how training really happens.</li>
+  <li><b>Encoding is a modelling choice, not preprocessing.</b> It defines the kernel.</li>
+  <li><b>When stuck, fall back to three identities:</b>
+  $\sum\lvert\alpha_i\rvert^2 = 1$ (normalisation),
+  $U^\dagger U = I$ (unitarity),
+  $P(\text{outcome } i) = \lvert\langle i\lvert\psi\rangle\rvert^2$ (Born rule).</li>
+</ol>
+
+<hr>
+
+<p class="note">If a concept still feels foggy: re-read the analogy boxes — they're written to be the bridge from "I memorised the formula" to "I understand the idea". Once intuition clicks, the math becomes bookkeeping.</p>
+
+</body>
+</html>

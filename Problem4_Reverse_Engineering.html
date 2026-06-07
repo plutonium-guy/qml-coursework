@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Problem 4 — Reverse Engineering: P(00)=P(11)=0.5</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{ --bg:#fafaf7; --fg:#1f2328; --muted:#57606a; --accent:#5b3fbf; --accent2:#0e7c66;
+  --card:#fff; --border:#e1e4e8; --code-bg:#f3f1ec; --tbl-head:#efeae0;
+  --intuit:#fff5d6; --intuit-br:#e0c060;
+  --example:#eafbf2; --example-br:#3eb37c;
+  --warn:#ffe1e1; --warn-br:#d97a7a;
+  --analogy:#e2efff; --analogy-br:#5a96d0;
+  --recap:#f1ecff; --recap-br:#9e7ad6;}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15171a; --fg:#e6e8eb; --muted:#9aa3ad; --accent:#b39bff; --accent2:#5fd3b1;
+         --card:#1d2024; --border:#2b2f36; --code-bg:#22262c; --tbl-head:#22262c;
+         --intuit:#3a3220; --intuit-br:#a18638;
+         --example:#1d2e26; --example-br:#3eb37c;
+         --warn:#3a2424; --warn-br:#c46a6a;
+         --analogy:#1f2e3f; --analogy-br:#4a86c4;
+         --recap:#27213a; --recap-br:#9b80d0;}}
+html,body{ background:var(--bg); color:var(--fg);}
+body{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height:1.7; max-width:900px; margin:0 auto; padding: 2.5rem 1.5rem 4rem;}
+h1{ font-size:2rem; border-bottom:2px solid var(--accent); padding-bottom:.4rem;}
+h2{ font-size:1.35rem; margin-top:2.2rem; color:var(--accent);}
+h3{ font-size:1.08rem; margin-top:1.4rem; color:var(--accent2);}
+code{ background:var(--code-bg); padding:.1em .35em; border-radius:4px; font-family: ui-monospace, Menlo, monospace; font-size:.92em;}
+pre{ background:var(--code-bg); padding:1rem; border-radius:8px; overflow:auto; border:1px solid var(--border); font-family: ui-monospace, Menlo, monospace; line-height:1.45;}
+table{ border-collapse:collapse; width:100%; margin:1rem 0; background:var(--card); border:1px solid var(--border); border-radius:8px; overflow:hidden;}
+th,td{ padding:.55rem .8rem; border-bottom:1px solid var(--border); text-align:left; vertical-align:top;}
+th{ background:var(--tbl-head);}
+tr:last-child td{ border-bottom:none;}
+.box{ border-left:6px solid; border-radius:8px; padding:.9rem 1.1rem; margin:1rem 0;}
+.box .ttl{ display:block; font-weight:700; font-size:.82rem; letter-spacing:.06em; text-transform:uppercase; margin-bottom:.3rem;}
+.intuit{ background:var(--intuit); border-color:var(--intuit-br);}
+.example{ background:var(--example); border-color:var(--example-br);}
+.warn{ background:var(--warn); border-color:var(--warn-br);}
+.analogy{ background:var(--analogy); border-color:var(--analogy-br);}
+.recap{ background:var(--recap); border-color:var(--recap-br);}
+hr{ border:none; border-top:1px solid var(--border); margin:2rem 0;}
+.bar{ background:var(--accent); height:14px; border-radius:3px; display:inline-block; vertical-align:middle;}
+.bar2{ background:var(--accent2);}
+.histo{ display:flex; align-items:center; gap:1rem; margin:.4rem 0;}
+.histo .lbl{ width:3.5rem; font-family:monospace;}
+.histo .val{ width:3.5rem; text-align:right; font-family:monospace; color:var(--muted);}
+</style>
+</head>
+<body>
+
+<h1>Problem 4 — Reverse Engineering</h1>
+
+<p><b>Target distribution:</b> $P(00) \approx 0.5$, $P(11) \approx 0.5$ (with $P(01) = P(10) = 0$).</p>
+
+<h2>Step 0 — Recognise the target state</h2>
+
+<p>From the Born rule, if the only nonzero outcomes are $\lvert 00\rangle$ and $\lvert 11\rangle$, both with probability $\tfrac{1}{2}$, then the state (up to overall phase) must be:</p>
+
+$$\lvert\psi\rangle = \tfrac{1}{\sqrt 2}\lvert 00\rangle + \tfrac{1}{\sqrt 2}\lvert 11\rangle.$$
+
+<p>This is the famous <b>Bell state</b> $\lvert\Phi^+\rangle$. It is <b>maximally entangled</b>: each qubit alone is a fair coin, but they are <b>perfectly correlated</b> — measuring one instantly determines the other.</p>
+
+<div class="box intuit">
+<span class="ttl">Why "00 and 11 only" implies entanglement</span>
+A separable state $(a\lvert 0\rangle + b\lvert 1\rangle)\otimes(c\lvert 0\rangle + d\lvert 1\rangle)$ has amplitudes $(ac, ad, bc, bd)$. If $ac \ne 0$ and $bd \ne 0$ then $a, b, c, d$ are all nonzero, which forces $ad \ne 0$ and $bc \ne 0$. So a separable state <b>cannot</b> have only $\lvert 00\rangle$ and $\lvert 11\rangle$. Therefore the target distribution requires entanglement.
+</div>
+
+<h2>(a) and (b) — Design and draw the circuit</h2>
+
+<p>Standard Bell-state preparation: $H$ on qubit 0, then CNOT (control = qubit 0, target = qubit 1).</p>
+
+<pre>
+q0: |0⟩ ──[ H ]──■────[ M ]
+                │
+q1: |0⟩ ────────⊕────[ M ]
+</pre>
+
+<p>Qiskit code:</p>
+<pre><code>from qiskit import QuantumCircuit, transpile
+from qiskit_aer import AerSimulator
+
+qc = QuantumCircuit(2, 2)
+qc.h(0)               # superposition on qubit 0
+qc.cx(0, 1)           # CNOT: control=0, target=1
+qc.measure([0,1], [0,1])
+
+sim = AerSimulator()
+result = sim.run(transpile(qc, sim), shots=1000).result()
+counts = result.get_counts()
+print(counts)         # → ~ {'00': 500, '11': 500}</code></pre>
+
+<h3>State evolution — every step shown</h3>
+
+<table>
+<tr><th>Step</th><th>State</th><th>Comment</th></tr>
+<tr><td>Initial</td><td>$\lvert 00\rangle$</td><td>both qubits start in $\lvert 0\rangle$</td></tr>
+<tr><td>After $H \otimes I$</td><td>$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 10\rangle)$</td><td>qubit 0 in superposition; qubit 1 still $\lvert 0\rangle$. <b>Separable.</b></td></tr>
+<tr><td>After CNOT</td><td>$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 11\rangle)$</td><td>Bell state $\lvert\Phi^+\rangle$. <b>Entangled.</b></td></tr>
+</table>
+
+<p>How CNOT acts on the superposition (term by term):</p>
+<ul>
+  <li>$\lvert 00\rangle$: control = 0 → leave target alone → stays $\lvert 00\rangle$.</li>
+  <li>$\lvert 10\rangle$: control = 1 → flip target → becomes $\lvert 11\rangle$.</li>
+</ul>
+
+<h2>(c) Verify by simulation</h2>
+
+<p>Born rule on the final state:</p>
+
+$$P(00) = \left\lvert\tfrac{1}{\sqrt 2}\right\rvert^2 = \tfrac{1}{2},\qquad P(11) = \left\lvert\tfrac{1}{\sqrt 2}\right\rvert^2 = \tfrac{1}{2},\qquad P(01) = P(10) = 0.$$
+
+<table>
+<tr><th>Outcome</th><th>Theoretical $P$</th><th>Expected counts (1000 shots)</th><th>Typical simulator result (with shot noise)</th></tr>
+<tr><td>$\lvert 00\rangle$</td><td>0.5</td><td>~500</td><td>e.g. 487</td></tr>
+<tr><td>$\lvert 01\rangle$</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>$\lvert 10\rangle$</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>$\lvert 11\rangle$</td><td>0.5</td><td>~500</td><td>e.g. 513</td></tr>
+</table>
+
+<p>Visual histogram (theoretical):</p>
+<div class="histo"><div class="lbl">|00⟩</div><div class="bar" style="width:50%"></div><div class="val">0.50</div></div>
+<div class="histo"><div class="lbl">|01⟩</div><div class="bar" style="width:0%"></div><div class="val">0.00</div></div>
+<div class="histo"><div class="lbl">|10⟩</div><div class="bar" style="width:0%"></div><div class="val">0.00</div></div>
+<div class="histo"><div class="lbl">|11⟩</div><div class="bar bar2" style="width:50%"></div><div class="val">0.50</div></div>
+
+<div class="box warn">
+<span class="ttl">Real hardware caveat</span>
+On a noisy NISQ device you may also see small counts for $\lvert 01\rangle$ and $\lvert 10\rangle$ (a few percent) due to gate errors, decoherence, and readout errors. The theoretical answer is still 0.5/0.5/0/0.
+</div>
+
+<h2>(d) Why this circuit produces the target distribution</h2>
+
+<h3>1. H creates the superposition</h3>
+<p>$H\lvert 0\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle + \lvert 1\rangle)$. Qubit 0 is now in a 50/50 mix; qubit 1 is still definitely $\lvert 0\rangle$. The joint state is $\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 10\rangle)$. Two branches in the superposition: one with control = 0, one with control = 1.</p>
+
+<h3>2. CNOT links qubit 1 to qubit 0</h3>
+<p>CNOT acts on <b>both branches at once</b> — that's the quantum part.</p>
+<ul>
+  <li>Branch $\lvert 00\rangle$ (control = 0): target unchanged. Stays $\lvert 00\rangle$.</li>
+  <li>Branch $\lvert 10\rangle$ (control = 1): target flips. Becomes $\lvert 11\rangle$.</li>
+</ul>
+<p>Net result: $\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 11\rangle)$. Qubit 1's value is now <b>locked to</b> qubit 0's value in every branch.</p>
+
+<h3>3. Measurement reads off the correlated outcomes</h3>
+<p>Born rule gives $P(00) = P(11) = 1/2$. Outcomes $\lvert 01\rangle, \lvert 10\rangle$ have zero amplitude, so they never occur.</p>
+
+<div class="box analogy">
+<span class="ttl">Plain-English summary</span>
+H turns qubit 0 into "either 0 or 1, equally likely." CNOT then tells qubit 1, "be whatever qubit 0 is." So you end up flipping one fair coin, and the second coin always matches the first.
+</div>
+
+<h2>Why entanglement is necessary here</h2>
+
+<p>To get only $\lvert 00\rangle$ and $\lvert 11\rangle$ outcomes (never $\lvert 01\rangle$ or $\lvert 10\rangle$), the two qubits' values must be perfectly correlated. No product state $(a\lvert 0\rangle + b\lvert 1\rangle)\otimes(c\lvert 0\rangle + d\lvert 1\rangle)$ can do this — see the box at the top. So the only way to achieve this distribution is to entangle the qubits. H alone gives a separable superposition; the CNOT does the entangling work.</p>
+
+<hr>
+
+<h2>Recap table</h2>
+
+<table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>Target distribution</td><td>$P(00) = P(11) = 0.5,\ P(01) = P(10) = 0$</td></tr>
+<tr><td>Required state</td><td>$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 11\rangle)$ — Bell state $\lvert\Phi^+\rangle$</td></tr>
+<tr><td>Circuit</td><td>$\lvert 00\rangle \to H$ on q0 $\to$ CNOT(q0, q1) $\to$ measure both</td></tr>
+<tr><td>Verification</td><td>Simulator counts converge to ~500/500 split between $\lvert 00\rangle$ and $\lvert 11\rangle$</td></tr>
+<tr><td>Why it works</td><td>H creates superposition on q0; CNOT copies q0's branch value to q1 in every branch ⇒ perfect correlation</td></tr>
+<tr><td>Is the state entangled?</td><td>Yes — separability test fails ($\alpha_{00}\alpha_{11} = 1/2 \ne 0 = \alpha_{01}\alpha_{10}$)</td></tr>
+</table>
+
+</body>
+</html>

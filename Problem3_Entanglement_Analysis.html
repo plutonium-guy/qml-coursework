@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Problem 3 — Entanglement Analysis</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{ --bg:#fafaf7; --fg:#1f2328; --muted:#57606a; --accent:#5b3fbf; --accent2:#0e7c66;
+  --card:#fff; --border:#e1e4e8; --code-bg:#f3f1ec; --tbl-head:#efeae0;
+  --intuit:#fff5d6; --intuit-br:#e0c060;
+  --example:#eafbf2; --example-br:#3eb37c;
+  --warn:#ffe1e1; --warn-br:#d97a7a;
+  --analogy:#e2efff; --analogy-br:#5a96d0;
+  --recap:#f1ecff; --recap-br:#9e7ad6;}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15171a; --fg:#e6e8eb; --muted:#9aa3ad; --accent:#b39bff; --accent2:#5fd3b1;
+         --card:#1d2024; --border:#2b2f36; --code-bg:#22262c; --tbl-head:#22262c;
+         --intuit:#3a3220; --intuit-br:#a18638;
+         --example:#1d2e26; --example-br:#3eb37c;
+         --warn:#3a2424; --warn-br:#c46a6a;
+         --analogy:#1f2e3f; --analogy-br:#4a86c4;
+         --recap:#27213a; --recap-br:#9b80d0;}}
+html,body{ background:var(--bg); color:var(--fg);}
+body{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height:1.7; max-width:920px; margin:0 auto; padding: 2.5rem 1.5rem 4rem;}
+h1{ font-size:2rem; border-bottom:2px solid var(--accent); padding-bottom:.4rem;}
+h2{ font-size:1.35rem; margin-top:2.2rem; color:var(--accent);}
+h3{ font-size:1.08rem; margin-top:1.4rem; color:var(--accent2);}
+code{ background:var(--code-bg); padding:.1em .35em; border-radius:4px; font-family: ui-monospace, Menlo, monospace; font-size:.92em;}
+pre{ background:var(--code-bg); padding:1rem; border-radius:8px; overflow:auto; border:1px solid var(--border); font-family: ui-monospace, Menlo, monospace; line-height:1.45;}
+table{ border-collapse:collapse; width:100%; margin:1rem 0; background:var(--card); border:1px solid var(--border); border-radius:8px; overflow:hidden;}
+th,td{ padding:.55rem .8rem; border-bottom:1px solid var(--border); text-align:left; vertical-align:top;}
+th{ background:var(--tbl-head);}
+tr:last-child td{ border-bottom:none;}
+.box{ border-left:6px solid; border-radius:8px; padding:.9rem 1.1rem; margin:1rem 0;}
+.box .ttl{ display:block; font-weight:700; font-size:.82rem; letter-spacing:.06em; text-transform:uppercase; margin-bottom:.3rem;}
+.intuit{ background:var(--intuit); border-color:var(--intuit-br);}
+.example{ background:var(--example); border-color:var(--example-br);}
+.warn{ background:var(--warn); border-color:var(--warn-br);}
+.analogy{ background:var(--analogy); border-color:var(--analogy-br);}
+.recap{ background:var(--recap); border-color:var(--recap-br);}
+hr{ border:none; border-top:1px solid var(--border); margin:2rem 0;}
+.bar{ background:var(--accent); height:14px; border-radius:3px; display:inline-block; vertical-align:middle;}
+.bar2{ background:var(--accent2);}
+.histo{ display:flex; align-items:center; gap:1rem; margin:.4rem 0;}
+.histo .lbl{ width:3.5rem; font-family:monospace;}
+.histo .val{ width:3.5rem; text-align:right; font-family:monospace; color:var(--muted);}
+.col2{ display:grid; grid-template-columns:1fr 1fr; gap:1rem;}
+@media (max-width:680px){ .col2{ grid-template-columns:1fr;}}
+.col2 > div{ background:var(--card); border:1px solid var(--border); border-radius:8px; padding:1rem;}
+.col2 h3{ margin-top:0;}
+</style>
+</head>
+<body>
+
+<h1>Problem 3 — Entanglement Analysis</h1>
+
+<p>Two circuits on a 2-qubit register, both starting from $\lvert 00\rangle$:</p>
+<ul>
+  <li><b>Circuit 1:</b> apply $H$ on qubit 1, then CNOT (qubit 1 = control, qubit 2 = target).</li>
+  <li><b>Circuit 2:</b> apply $H$ on qubit 1 only.</li>
+</ul>
+
+<h2>(a) Implement both circuits</h2>
+
+<div class="col2">
+<div>
+<h3>Circuit 1 — H then CNOT</h3>
+<pre>
+q0: |0⟩ ──[ H ]──■────[ M ]
+                │
+q1: |0⟩ ────────⊕────[ M ]
+</pre>
+<p>Qiskit-style code:</p>
+<pre><code>qc1 = QuantumCircuit(2, 2)
+qc1.h(0)
+qc1.cx(0, 1)          # CNOT, control=0, target=1
+qc1.measure([0,1], [0,1])</code></pre>
+</div>
+<div>
+<h3>Circuit 2 — H only</h3>
+<pre>
+q0: |0⟩ ──[ H ]──[ M ]
+
+q1: |0⟩ ─────────[ M ]
+</pre>
+<p>Qiskit-style code:</p>
+<pre><code>qc2 = QuantumCircuit(2, 2)
+qc2.h(0)
+qc2.measure([0,1], [0,1])</code></pre>
+</div>
+</div>
+
+<h3>State after each step — full math</h3>
+
+<table>
+<tr><th>Step</th><th>Circuit 1 state</th><th>Circuit 2 state</th></tr>
+<tr><td>Start</td><td>$\lvert 00\rangle$</td><td>$\lvert 00\rangle$</td></tr>
+<tr><td>After $H \otimes I$</td><td>$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 10\rangle)$</td><td>$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 10\rangle) = \lvert +\rangle\otimes\lvert 0\rangle$</td></tr>
+<tr><td>After CNOT</td><td>$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 11\rangle)$ (Bell state $\lvert\Phi^+\rangle$)</td><td>— (no CNOT applied)</td></tr>
+</table>
+
+<h2>(b) Compare measurement outputs</h2>
+
+<p><b>Circuit 1</b> (1000 shots, theoretical):</p>
+<table>
+<tr><th>Outcome</th><th>$P$</th><th>~Count</th></tr>
+<tr><td>$\lvert 00\rangle$</td><td>$\lvert 1/\sqrt 2\rvert^2 = 0.5$</td><td>~500</td></tr>
+<tr><td>$\lvert 01\rangle$</td><td>0</td><td>0</td></tr>
+<tr><td>$\lvert 10\rangle$</td><td>0</td><td>0</td></tr>
+<tr><td>$\lvert 11\rangle$</td><td>0.5</td><td>~500</td></tr>
+</table>
+<div class="histo"><div class="lbl">|00⟩</div><div class="bar" style="width:50%"></div><div class="val">0.50</div></div>
+<div class="histo"><div class="lbl">|01⟩</div><div class="bar" style="width:0%"></div><div class="val">0.00</div></div>
+<div class="histo"><div class="lbl">|10⟩</div><div class="bar" style="width:0%"></div><div class="val">0.00</div></div>
+<div class="histo"><div class="lbl">|11⟩</div><div class="bar bar2" style="width:50%"></div><div class="val">0.50</div></div>
+
+<p><b>Circuit 2</b> (1000 shots, theoretical):</p>
+<table>
+<tr><th>Outcome</th><th>$P$</th><th>~Count</th></tr>
+<tr><td>$\lvert 00\rangle$</td><td>0.5</td><td>~500</td></tr>
+<tr><td>$\lvert 01\rangle$</td><td>0</td><td>0</td></tr>
+<tr><td>$\lvert 10\rangle$</td><td>0.5</td><td>~500</td></tr>
+<tr><td>$\lvert 11\rangle$</td><td>0</td><td>0</td></tr>
+</table>
+<div class="histo"><div class="lbl">|00⟩</div><div class="bar" style="width:50%"></div><div class="val">0.50</div></div>
+<div class="histo"><div class="lbl">|01⟩</div><div class="bar" style="width:0%"></div><div class="val">0.00</div></div>
+<div class="histo"><div class="lbl">|10⟩</div><div class="bar2 bar" style="width:50%"></div><div class="val">0.50</div></div>
+<div class="histo"><div class="lbl">|11⟩</div><div class="bar" style="width:0%"></div><div class="val">0.00</div></div>
+
+<div class="box intuit">
+<span class="ttl">Spot the difference</span>
+Both circuits give qubit 1 a 50/50 distribution. But:
+<ul>
+  <li><b>Circuit 1:</b> outcomes are <b>00</b> or <b>11</b> — qubit 2 always matches qubit 1.</li>
+  <li><b>Circuit 2:</b> outcomes are <b>00</b> or <b>10</b> — qubit 2 is always 0, independent of qubit 1.</li>
+</ul>
+The correlation between the two qubits is the visible fingerprint of entanglement.
+</div>
+
+<h2>(c) Which circuit produces entanglement? — <span style="color:var(--accent2)">Circuit 1.</span></h2>
+
+<p>Apply the 2-qubit separability test on the final state's amplitudes $(\alpha_{00}, \alpha_{01}, \alpha_{10}, \alpha_{11})$. A state is separable iff $\alpha_{00}\alpha_{11} = \alpha_{01}\alpha_{10}$.</p>
+
+<table>
+<tr><th>Circuit</th><th>Amplitudes</th><th>$\alpha_{00}\alpha_{11}$</th><th>$\alpha_{01}\alpha_{10}$</th><th>Verdict</th></tr>
+<tr><td>1 (Bell)</td><td>$(\tfrac{1}{\sqrt 2}, 0, 0, \tfrac{1}{\sqrt 2})$</td><td>$\tfrac{1}{2}$</td><td>$0$</td><td><b>Entangled</b></td></tr>
+<tr><td>2</td><td>$(\tfrac{1}{\sqrt 2}, 0, \tfrac{1}{\sqrt 2}, 0)$</td><td>$0$</td><td>$0$</td><td>Separable</td></tr>
+</table>
+
+<p>For Circuit 2 we can write the state explicitly as a product:</p>
+$$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 10\rangle) = \tfrac{1}{\sqrt 2}(\lvert 0\rangle + \lvert 1\rangle)\otimes\lvert 0\rangle = \lvert +\rangle \otimes \lvert 0\rangle.$$
+<p>Two independent single-qubit states — by definition <b>not entangled</b>.</p>
+
+<p>For Circuit 1 we can show it <b>cannot</b> be factored. Suppose $\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 11\rangle) = (a\lvert 0\rangle + b\lvert 1\rangle)\otimes(c\lvert 0\rangle + d\lvert 1\rangle) = ac\lvert 00\rangle + ad\lvert 01\rangle + bc\lvert 10\rangle + bd\lvert 11\rangle$. We'd need:</p>
+<ul>
+  <li>$ac = 1/\sqrt 2$, $bd = 1/\sqrt 2$ → both nonzero.</li>
+  <li>$ad = 0$ and $bc = 0$ → at least one of $a,d$ is 0 and at least one of $b,c$ is 0.</li>
+</ul>
+<p>These two requirements <b>contradict each other</b>. No factorisation exists ⇒ <b>entangled</b>. ✓</p>
+
+<div class="box example">
+<span class="ttl">Tell-tale operational signature</span>
+After Circuit 1, if you measure only qubit 1 and see 0, you <i>instantly know</i> qubit 2 is also 0 (without ever measuring it). After Circuit 2, measuring qubit 1 tells you nothing new about qubit 2 — it was always going to be 0.
+</div>
+
+<h2>(d) Role of CNOT in creating correlation</h2>
+
+<h3>What CNOT actually does</h3>
+<p>CNOT is a 2-qubit gate. It looks at the control qubit; if it is $\lvert 1\rangle$ it flips the target, otherwise leaves it alone. Truth table:</p>
+
+<table>
+<tr><th>Input</th><th>Output</th></tr>
+<tr><td>$\lvert 00\rangle$</td><td>$\lvert 00\rangle$</td></tr>
+<tr><td>$\lvert 01\rangle$</td><td>$\lvert 01\rangle$</td></tr>
+<tr><td>$\lvert 10\rangle$</td><td>$\lvert 11\rangle$</td></tr>
+<tr><td>$\lvert 11\rangle$</td><td>$\lvert 10\rangle$</td></tr>
+</table>
+
+<h3>Why this creates entanglement after H</h3>
+
+<p>Before the CNOT, qubit 1 is in superposition $\tfrac{1}{\sqrt 2}(\lvert 0\rangle + \lvert 1\rangle)$ and qubit 2 is $\lvert 0\rangle$. The joint state is</p>
+$$\tfrac{1}{\sqrt 2}\lvert 00\rangle + \tfrac{1}{\sqrt 2}\lvert 10\rangle.$$
+<p>CNOT acts on both branches simultaneously — that's the quantum part:</p>
+<ul>
+  <li>The $\lvert 00\rangle$ branch: control = 0 → leave target alone → stays $\lvert 00\rangle$.</li>
+  <li>The $\lvert 10\rangle$ branch: control = 1 → flip target → becomes $\lvert 11\rangle$.</li>
+</ul>
+<p>After CNOT:</p>
+$$\tfrac{1}{\sqrt 2}\lvert 00\rangle + \tfrac{1}{\sqrt 2}\lvert 11\rangle.$$
+<p>Now qubit 2's value is <b>tied to</b> qubit 1's value in every branch of the superposition. That's correlation.</p>
+
+<div class="box analogy">
+<span class="ttl">Glove analogy (for the correlation, not for quantum mechanics itself)</span>
+After CNOT, the two qubits behave like a sealed envelope with two perfectly correlated gloves. If you open it and find a left glove, you instantly know the other one is left. The <b>quantum</b> twist is that there was no pre-assigned "left/right" before measurement — the correlation arises because the joint state cannot be factored into "this qubit is doing X, that qubit is doing Y".
+</div>
+
+<div class="box warn">
+<span class="ttl">Key insight you must remember</span>
+<b>Single-qubit gates alone cannot create entanglement.</b> H only put qubit 1 into superposition; qubit 2 was unaffected. You need a <b>two-qubit gate</b> (like CNOT) that couples the qubits so the joint state can no longer be written as a product. CNOT is the gate that does this here.
+</div>
+
+<hr>
+
+<h2>Recap</h2>
+
+<table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>Circuit 1 final state</td><td>$\tfrac{1}{\sqrt 2}(\lvert 00\rangle + \lvert 11\rangle)$ — Bell state $\lvert\Phi^+\rangle$</td></tr>
+<tr><td>Circuit 2 final state</td><td>$\lvert +\rangle\otimes\lvert 0\rangle$ — product state</td></tr>
+<tr><td>Circuit 1 outputs</td><td>$\lvert 00\rangle$ or $\lvert 11\rangle$, 50/50 — perfect correlation</td></tr>
+<tr><td>Circuit 2 outputs</td><td>$\lvert 00\rangle$ or $\lvert 10\rangle$, 50/50 — qubit 2 always 0</td></tr>
+<tr><td>Which is entangled?</td><td><b>Circuit 1.</b> Separability test fails: $\alpha_{00}\alpha_{11} \ne \alpha_{01}\alpha_{10}$.</td></tr>
+<tr><td>Role of CNOT</td><td>Couples qubit 2 to qubit 1's value in every branch of the superposition. Single-qubit gates can't do this.</td></tr>
+</table>
+
+</body>
+</html>

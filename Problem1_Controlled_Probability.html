@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Problem 1 — Controlled Probability Design</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{ --bg:#fafaf7; --fg:#1f2328; --muted:#57606a; --accent:#5b3fbf; --accent2:#0e7c66;
+  --card:#fff; --border:#e1e4e8; --code-bg:#f3f1ec; --tbl-head:#efeae0;
+  --intuit:#fff5d6; --intuit-br:#e0c060;
+  --example:#eafbf2; --example-br:#3eb37c;
+  --warn:#ffe1e1; --warn-br:#d97a7a;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15171a; --fg:#e6e8eb; --muted:#9aa3ad; --accent:#b39bff; --accent2:#5fd3b1;
+         --card:#1d2024; --border:#2b2f36; --code-bg:#22262c; --tbl-head:#22262c;
+         --intuit:#3a3220; --intuit-br:#a18638;
+         --example:#1d2e26; --example-br:#3eb37c;
+         --warn:#3a2424; --warn-br:#c46a6a;}
+}
+html,body{ background:var(--bg); color:var(--fg);}
+body{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height:1.7; max-width:880px; margin:0 auto; padding: 2.5rem 1.5rem 4rem;}
+h1{ font-size:2rem; border-bottom:2px solid var(--accent); padding-bottom:.4rem;}
+h2{ font-size:1.35rem; margin-top:2.2rem; color:var(--accent);}
+h3{ font-size:1.08rem; margin-top:1.4rem; color:var(--accent2);}
+code{ background:var(--code-bg); padding:.1em .35em; border-radius:4px; font-family: ui-monospace, Menlo, monospace; font-size:.92em;}
+pre{ background:var(--code-bg); padding:1rem; border-radius:8px; overflow:auto; border:1px solid var(--border); font-family: ui-monospace, Menlo, monospace; line-height:1.45;}
+table{ border-collapse:collapse; width:100%; margin:1rem 0; background:var(--card); border:1px solid var(--border); border-radius:8px; overflow:hidden;}
+th,td{ padding:.55rem .8rem; border-bottom:1px solid var(--border); text-align:left;}
+th{ background:var(--tbl-head);}
+tr:last-child td{ border-bottom:none;}
+.box{ border-left:6px solid; border-radius:8px; padding:.9rem 1.1rem; margin:1rem 0;}
+.box .ttl{ display:block; font-weight:700; font-size:.82rem; letter-spacing:.06em; text-transform:uppercase; margin-bottom:.3rem;}
+.intuit{ background:var(--intuit); border-color:var(--intuit-br);}
+.example{ background:var(--example); border-color:var(--example-br);}
+.warn{ background:var(--warn); border-color:var(--warn-br);}
+hr{ border:none; border-top:1px solid var(--border); margin:2rem 0;}
+.bar{ background:var(--accent); height:14px; border-radius:3px; display:inline-block; vertical-align:middle;}
+.bar2{ background:var(--accent2);}
+.histo{ display:flex; align-items:center; gap:1rem; margin:.4rem 0;}
+.histo .lbl{ width:3.5rem; font-family:monospace;}
+.histo .val{ width:3.5rem; text-align:right; font-family:monospace; color:var(--muted);}
+</style>
+</head>
+<body>
+
+<h1>Problem 1 — Controlled Probability Design</h1>
+<p><b>Goal:</b> Design a single-qubit circuit so that measuring it gives $P(0) \approx 0.75$ and $P(1) \approx 0.25$.
+<br><b>Starting state:</b> $\lvert 0\rangle$.
+<br><b>Allowed gates:</b> $H,\ X,\ R_y(\theta),\ R_z(\theta)$.</p>
+
+<h2>Step 0 — Which gate do we even need?</h2>
+
+<p>Before picking an angle, let's eliminate the gates that <i>can't</i> solve this:</p>
+
+<table>
+<tr><th>Gate</th><th>Effect on $\lvert 0\rangle$</th><th>Resulting $P(0), P(1)$</th><th>Useful here?</th></tr>
+<tr><td>$X$</td><td>$X\lvert 0\rangle = \lvert 1\rangle$</td><td>$(0,\ 1)$</td><td>No — gives 100% on 1.</td></tr>
+<tr><td>$H$</td><td>$H\lvert 0\rangle = \tfrac{1}{\sqrt 2}(\lvert 0\rangle + \lvert 1\rangle)$</td><td>$(0.5,\ 0.5)$</td><td>No — locks in 50/50.</td></tr>
+<tr><td>$R_z(\theta)$</td><td>$R_z(\theta)\lvert 0\rangle = e^{-i\theta/2}\lvert 0\rangle$</td><td>$(1,\ 0)$</td><td>No — only changes phase. Probabilities don't budge.</td></tr>
+<tr><td>$R_y(\theta)$</td><td>$\cos\tfrac{\theta}{2}\lvert 0\rangle + \sin\tfrac{\theta}{2}\lvert 1\rangle$</td><td>$(\cos^2\tfrac{\theta}{2},\ \sin^2\tfrac{\theta}{2})$</td><td><b>Yes — tunable!</b></td></tr>
+</table>
+
+<div class="box intuit">
+<span class="ttl">Why $R_y$ is the only viable choice</span>
+We want a <b>specific, non-50/50 split</b> of probabilities. $X$ and $H$ give fixed splits; $R_z$ only spins the phase. $R_y(\theta)$ has a continuous angle, so we can dial in <i>any</i> probability we want.
+</div>
+
+<hr>
+
+<h2>(a) Choose the rotation angle — with full math</h2>
+
+<p>$R_y(\theta)$ acts on $\lvert 0\rangle$ as:</p>
+
+$$R_y(\theta)\lvert 0\rangle = \cos\!\left(\tfrac{\theta}{2}\right)\lvert 0\rangle + \sin\!\left(\tfrac{\theta}{2}\right)\lvert 1\rangle.$$
+
+<p>Measurement probabilities (Born rule, $P = |\text{amplitude}|^2$):</p>
+
+$$P(0) = \cos^2\!\left(\tfrac{\theta}{2}\right),\qquad P(1) = \sin^2\!\left(\tfrac{\theta}{2}\right).$$
+
+<p>We want $P(0) = 0.75$. Solve:</p>
+
+$$\cos^2\!\left(\tfrac{\theta}{2}\right) = \tfrac{3}{4}\ \Rightarrow\ \cos\!\left(\tfrac{\theta}{2}\right) = \tfrac{\sqrt 3}{2}\ \Rightarrow\ \tfrac{\theta}{2} = \tfrac{\pi}{6}\ \Rightarrow\ \boxed{\theta = \tfrac{\pi}{3} = 60^\circ}.$$
+
+<p>Sanity-check $P(1)$:</p>
+
+$$\sin^2\!\left(\tfrac{\pi}{6}\right) = \left(\tfrac{1}{2}\right)^2 = \tfrac{1}{4} = 0.25.\ \checkmark$$
+
+<p>And $P(0) + P(1) = 0.75 + 0.25 = 1$ — normalisation holds.</p>
+
+<div class="box example">
+<span class="ttl">The post-rotation state explicitly</span>
+$$\lvert\psi\rangle = R_y\!\left(\tfrac{\pi}{3}\right)\lvert 0\rangle = \tfrac{\sqrt 3}{2}\lvert 0\rangle + \tfrac{1}{2}\lvert 1\rangle = \begin{pmatrix}\sqrt 3 / 2\\ 1/2\end{pmatrix}.$$
+Check normalisation: $(\sqrt 3 / 2)^2 + (1/2)^2 = 3/4 + 1/4 = 1$. ✓
+</div>
+
+<hr>
+
+<h2>(b) The quantum circuit</h2>
+
+<pre>
+       ┌─────────────┐  ┌───┐
+|0⟩ ───┤  Ry(π/3)    ├──┤ M ├═══ classical bit
+       └─────────────┘  └───┘
+</pre>
+
+<p>One qubit, one gate, one measurement at the end. That's the entire circuit.</p>
+
+<p>Equivalent in Qiskit-style code:</p>
+
+<pre><code>from qiskit import QuantumCircuit
+import numpy as np
+
+qc = QuantumCircuit(1, 1)
+qc.ry(np.pi/3, 0)     # Ry(π/3) on qubit 0
+qc.measure(0, 0)      # measure qubit 0 into classical bit 0</code></pre>
+
+<hr>
+
+<h2>(c) Measurement results</h2>
+
+<p>Theoretical probabilities:</p>
+
+<table>
+<tr><th>Outcome</th><th>Probability</th><th>Expected count out of 1000 shots</th></tr>
+<tr><td>$\lvert 0\rangle$</td><td>$0.75$</td><td>$\approx 750$</td></tr>
+<tr><td>$\lvert 1\rangle$</td><td>$0.25$</td><td>$\approx 250$</td></tr>
+</table>
+
+<p>Visualised histogram (theoretical):</p>
+
+<div class="histo"><div class="lbl">|0⟩</div><div class="bar" style="width:75%"></div><div class="val">0.750</div></div>
+<div class="histo"><div class="lbl">|1⟩</div><div class="bar bar2" style="width:25%"></div><div class="val">0.250</div></div>
+
+<div class="box warn">
+<span class="ttl">Real hardware caveat</span>
+On an actual NISQ device you won't see exactly 750/250. You'll see something like 762/238 or 741/259 due to <b>shot noise</b> (statistical fluctuation) plus a tiny bias from gate/readout errors. Run more shots → tighter agreement with the theory.
+</div>
+
+<hr>
+
+<h2>(d) Why the circuit works — intuitive walkthrough</h2>
+
+<ol>
+  <li><b>Start at the north pole of the Bloch sphere.</b>
+  The state $\lvert 0\rangle$ is a single point at the top — 100% chance of measuring 0.</li>
+
+  <li><b>$R_y(\theta)$ rotates the state by $\theta$ around the Y-axis.</b>
+  Think of it as tilting the Bloch vector from straight up ($\lvert 0\rangle$) toward straight down ($\lvert 1\rangle$). Halfway down (at $\theta = \pi/2$) you'd be on the equator — that's the 50/50 mark.</li>
+
+  <li><b>We only want to tilt one-third of the way to $\lvert 1\rangle$.</b>
+  Specifically, $\theta = \pi/3 = 60°$ — a third of the trip from $\lvert 0\rangle$ to $\lvert 1\rangle$ (which is $\pi$ = 180° total). The Bloch vector ends up well above the equator, closer to $\lvert 0\rangle$ — so 0 is more likely than 1.</li>
+
+  <li><b>The exact split comes from the Born rule.</b>
+  After the rotation:
+  $$\lvert\psi\rangle = \tfrac{\sqrt 3}{2}\lvert 0\rangle + \tfrac{1}{2}\lvert 1\rangle.$$
+  Squaring the amplitudes (Born rule) gives $P(0) = 3/4,\ P(1) = 1/4$. <b>That's the target distribution, exactly.</b></li>
+</ol>
+
+<div class="box intuit">
+<span class="ttl">The general formula to remember</span>
+For any target $P(0) = p$ (with $0 \le p \le 1$), use:
+$$\theta = 2 \arccos(\sqrt{p}).$$
+Plug $p=0.75$: $\theta = 2\arccos(\sqrt{3}/2) = 2 \cdot \pi/6 = \pi/3$. ✓
+</div>
+
+<hr>
+
+<h2>Quick recap (everything in one place)</h2>
+
+<table>
+<tr><th>Item</th><th>Answer</th></tr>
+<tr><td>Chosen gate</td><td>$R_y(\theta)$ — only gate here that gives a tunable, non-50/50 split</td></tr>
+<tr><td>Angle</td><td>$\theta = \pi/3 = 60°$</td></tr>
+<tr><td>Final state</td><td>$\tfrac{\sqrt 3}{2}\lvert 0\rangle + \tfrac{1}{2}\lvert 1\rangle$</td></tr>
+<tr><td>$P(0)$</td><td>$\cos^2(\pi/6) = 3/4 = 0.75$</td></tr>
+<tr><td>$P(1)$</td><td>$\sin^2(\pi/6) = 1/4 = 0.25$</td></tr>
+<tr><td>Circuit</td><td>$\lvert 0\rangle \to R_y(\pi/3) \to$ measure</td></tr>
+</table>
+
+</body>
+</html>

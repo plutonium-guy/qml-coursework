@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quantum Machine Learning — Amiya Mandal</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="QML coursework — BITS Pilani AIMLZG545. Study notes, assignment solutions, math practice.">
+<style>
+:root{
+  --bg:#fafaf7; --fg:#1f2328; --muted:#57606a;
+  --accent:#5b3fbf; --accent2:#0e7c66;
+  --card:#fff; --border:#e1e4e8;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15171a; --fg:#e6e8eb; --muted:#9aa3ad;
+         --accent:#b39bff; --accent2:#5fd3b1;
+         --card:#1d2024; --border:#2b2f36;}
+}
+html,body{ background:var(--bg); color:var(--fg); margin:0;}
+body{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height:1.6; max-width:900px; margin:0 auto; padding: 2.5rem 1.5rem 4rem;}
+header{ border-bottom:2px solid var(--accent); padding-bottom:.6rem; margin-bottom:1.5rem;}
+h1{ font-size:2.1rem; margin:0; color:var(--fg);}
+.sub{ color:var(--muted); margin-top:.3rem; font-size:1rem;}
+h2{ color:var(--accent); margin-top:2rem; border-bottom:1px solid var(--border); padding-bottom:.3rem;}
+a{ color:var(--accent); text-decoration:none;}
+a:hover{ text-decoration:underline;}
+.grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:.9rem; margin:1rem 0;}
+.card{ background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1rem 1.1rem;
+  transition: transform .12s ease, border-color .12s ease;}
+.card:hover{ transform: translateY(-2px); border-color: var(--accent);}
+.card h3{ margin:0 0 .35rem; font-size:1.05rem;}
+.card h3 a{ color:var(--fg);}
+.card .meta{ color:var(--muted); font-size:.88rem;}
+.card .badge{ display:inline-block; background:var(--accent); color:#fff; font-size:.7rem;
+  padding:.1rem .45rem; border-radius:999px; vertical-align:middle; margin-left:.4rem;}
+.card .badge.alt{ background:var(--accent2);}
+footer{ color:var(--muted); font-size:.9rem; margin-top:3rem; border-top:1px solid var(--border); padding-top:1rem;}
+ul{ padding-left:1.3rem;} li{ margin:.2rem 0;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Quantum Machine Learning</h1>
+  <div class="sub">BITS Pilani · AIMLZG545 · Amiya Mandal</div>
+</header>
+
+<p>Coursework, notes, and worked assignment solutions for the QML course. Everything renders math via MathJax.</p>
+
+<h2>Assignment 1</h2>
+
+<div class="grid">
+
+  <div class="card">
+    <h3><a href="QML_Assignment1_Complete.html">All problems combined<span class="badge">start here</span></a></h3>
+    <div class="meta">Problems 1–4 (Part A) + Part B summary — single navigable page</div>
+  </div>
+
+  <div class="card">
+    <h3><a href="Problem1_Controlled_Probability.html">Problem 1 — Controlled Probability</a></h3>
+    <div class="meta">Design $R_y(\theta)$ circuit for $P(0)=0.75$, $P(1)=0.25$ · 2 marks</div>
+  </div>
+
+  <div class="card">
+    <h3><a href="Problem2_Phase_vs_Measurement.html">Problem 2 — Phase vs Measurement</a></h3>
+    <div class="meta">$\lvert +\rangle$ vs $\lvert -\rangle$, why Z-basis is blind to phase · 1.5 marks</div>
+  </div>
+
+  <div class="card">
+    <h3><a href="Problem3_Entanglement_Analysis.html">Problem 3 — Entanglement Analysis</a></h3>
+    <div class="meta">H+CNOT vs H alone; role of CNOT · 1.5 marks</div>
+  </div>
+
+  <div class="card">
+    <h3><a href="Problem4_Reverse_Engineering.html">Problem 4 — Reverse Engineering</a></h3>
+    <div class="meta">Build a Bell state from $P(00)=P(11)=0.5$ · 2 marks</div>
+  </div>
+
+  <div class="card">
+    <h3><a href="PartB_Literature_Survey.pdf">Part B — Literature Survey<span class="badge alt">PDF</span></a></h3>
+    <div class="meta">Scaling limits of classical kernel methods · 3 marks · <a href="PartB_Literature_Survey.tex">.tex source</a></div>
+  </div>
+
+</div>
+
+<h2>Study notes</h2>
+
+<div class="grid">
+  <div class="card">
+    <h3><a href="QML_Consolidated_Study_Notes.html">Consolidated study notes</a></h3>
+    <div class="meta">Beginner-friendly walkthrough of Modules 1–5 with analogies, formulas, examples</div>
+  </div>
+  <div class="card">
+    <h3><a href="QML_Math_Practice.html">Math practice</a></h3>
+    <div class="meta">12 exam-style problems with full worked solutions</div>
+  </div>
+</div>
+
+<h2>About</h2>
+<p>This is a static GitHub Pages site rendering my QML coursework. All HTML files are self-contained and use MathJax (loaded from CDN) for typesetting equations. No build step.</p>
+
+<footer>
+  Built with plain HTML + MathJax. Hosted on GitHub Pages.
+</footer>
+
+</body>
+</html>

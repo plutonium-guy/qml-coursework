@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>README</title>
+<style>body{font-family:system-ui,Arial,sans-serif;max-width:780px;margin:2rem auto;padding:0 1.2rem;line-height:1.6;color:#1f2328}h1{color:#5b3fbf}code,pre{background:#f3f1ec;padding:.1em .35em;border-radius:4px;font-family:ui-monospace,Menlo,monospace}pre{padding:.9rem 1rem;overflow:auto}</style>
+</head><body>
+
+<h1>QML Coursework Site</h1>
+<p>Static HTML site for my Quantum Machine Learning coursework (BITS Pilani, AIMLZG545).</p>
+
+<h2>Live site</h2>
+<p>Once published via GitHub Pages, this site is served from
+<code>https://&lt;your-github-username&gt;.github.io/&lt;repo-name&gt;/</code>.</p>
+
+<h2>Local preview</h2>
+<pre>cd gh-pages
+python3 -m http.server 8000
+# open http://localhost:8000/</pre>
+
+<h2>Contents</h2>
+<ul>
+  <li><code>index.html</code> — landing page with links to all deliverables.</li>
+  <li><code>QML_Assignment1_Complete.html</code> — Problems 1–4 plus Part B summary in one page.</li>
+  <li><code>Problem{1..4}_*.html</code> — individual problem walkthroughs.</li>
+  <li><code>PartB_Literature_Survey.pdf</code> / <code>.tex</code> — survey on classical kernel-method scaling limits.</li>
+  <li><code>QML_Consolidated_Study_Notes.html</code> — full module notes.</li>
+  <li><code>QML_Math_Practice.html</code> — 12 worked practice problems.</li>
+  <li><code>.nojekyll</code> — tells GitHub Pages to serve files as-is (skip Jekyll processing).</li>
+</ul>
+
+<h2>Tech</h2>
+<p>Plain HTML, CSS, no build step. Math rendered by MathJax from CDN.</p>
+
+</body></html>
